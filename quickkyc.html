@@ -268,6 +268,9 @@
   }
   .step-lbl.curr { color: rgba(255,255,255,.8); }
   .step-lbl.done { color: #10B981; }
+  .step-pct { font-size: 7.5px; font-weight: 800; color: rgba(255,255,255,.2); letter-spacing: .3px; text-align: center; }
+  .step-pct.curr { color: #60A5FA; }
+  .step-pct.done { color: #10B981; }
 
   .prog-bar-wrap { height: 3px; background: rgba(0,0,0,.1); flex-shrink: 0; }
   .prog-bar { height: 100%; background: linear-gradient(90deg, #60A5FA, #A78BFA); transition: width .4s ease; }
@@ -334,21 +337,23 @@
   #spouse-wrap { animation: spouseSlideIn .25s cubic-bezier(.34,1.3,.64,1) both; }
 
   /* Spouse & upload card styles */
-  .spouse-header { background:linear-gradient(115deg,#1952E8,#2461F5 60%,#7C3AED); padding:9px 12px; display:flex; align-items:center; gap:8px; border-radius:10px 10px 0 0; }
-  .spouse-header-icon { width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
-  .spouse-header-title { font-size:11.5px; font-weight:800; color:#fff; }
-  .spouse-header-sub   { font-size:9px; color:rgba(255,255,255,.6); font-weight:500; margin-top:1px; }
-  .spouse-body { padding:9px; display:flex; flex-direction:column; gap:7px; background:#F8FAFF; border:1.5px solid #C7D7FD; border-top:none; border-radius:0 0 10px 10px; }
-  .spouse-upload-area { border:2px dashed #93C5FD; border-radius:12px; background:linear-gradient(145deg,#EEF5FF,#F3EEFF); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:9px 10px; cursor:pointer; transition:all .2s; }
+  .spouse-header { background:linear-gradient(115deg,#1952E8,#2461F5 60%,#7C3AED); padding:6px 9px; display:flex; align-items:center; gap:6px; border-radius:10px 10px 0 0; }
+  .spouse-header-icon { width:20px; height:20px; border-radius:6px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+  .spouse-header-title { font-size:10px; font-weight:800; color:#fff; }
+  .spouse-header-sub   { font-size:8px; color:rgba(255,255,255,.6); font-weight:500; margin-top:1px; }
+  .spouse-body { padding:6px; display:flex; flex-direction:column; gap:5px; background:#F8FAFF; border:1.5px solid #C7D7FD; border-top:none; border-radius:0 0 10px 10px; }
+  .spouse-upload-area { border:2px dashed #93C5FD; border-radius:10px; background:linear-gradient(145deg,#EEF5FF,#F3EEFF); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 8px; cursor:pointer; transition:all .2s; }
   .spouse-upload-area.done { border-color:var(--success); background:linear-gradient(145deg,#E6FBF4,#ECFDF5); }
-  .spouse-upload-title { font-size:11px; font-weight:700; color:var(--ink); }
-  .spouse-upload-actions { display:flex; gap:6px; margin-top:4px; }
-  .spouse-upload-btn { padding:4px 11px; border-radius:20px; font-size:10px; font-weight:700; border:none; cursor:pointer; font-family:inherit; }
+  .spouse-upload-title { font-size:9.5px; font-weight:700; color:var(--ink); }
+  .spouse-upload-actions { display:flex; gap:5px; margin-top:3px; }
+  .spouse-upload-btn { padding:3px 8px; border-radius:20px; font-size:9px; font-weight:700; border:none; cursor:pointer; font-family:inherit; }
   .spouse-upload-btn.cam { background:#DBEAFE; color:#1D4ED8; }
   .spouse-upload-btn.gal { background:#EDE9FE; color:#6D28D9; }
-  .spouse-inlaw-card { background:#FFF8F0; border-radius:9px; padding:9px 10px; border:1px solid #FDE8C8; display:flex; flex-direction:column; gap:7px; }
-  .spouse-inlaw-label { font-size:9px; font-weight:800; color:#B45309; text-transform:uppercase; letter-spacing:.6px; padding-bottom:6px; border-bottom:1px solid #FDE8C8; }
-  .spouse-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .spouse-inlaw-card { background:#FFF8F0; border-radius:8px; padding:6px 8px; border:1px solid #FDE8C8; display:flex; flex-direction:column; gap:5px; }
+  .spouse-inlaw-label { font-size:8px; font-weight:800; color:#B45309; text-transform:uppercase; letter-spacing:.6px; padding-bottom:4px; border-bottom:1px solid #FDE8C8; }
+  .spouse-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  #spouse-wrap .field-input { height:32px; font-size:11px; }
+  #spouse-wrap .field-label { font-size:9px; }
 
   /* Nominee sub-divider */
   .sub-label {
@@ -413,6 +418,10 @@
 
   /* Employment tab — compact to fit without scroll */
   #pane-2 .screen-body { padding-top: 10px; }
+
+  /* Declaration tab — no scroll */
+  #pane-3 .screen-body { overflow: hidden; padding: 10px 14px 6px; }
+  #pane-3 .card { padding: 11px 12px; gap: 7px; margin-bottom: 8px; }
   #pane-2 .card { padding: 11px; gap: 8px; margin-bottom: 5px; }
   #pane-2 .sec-hdr { padding-bottom: 6px; }
   #pane-2 .sec-icon { font-size: 13px; }
@@ -677,6 +686,36 @@
     </svg>
   </div>
 
+  <!-- Citizenship Edit Popup -->
+  <div id="cit-edit-overlay" style="position:absolute;inset:0;z-index:960;background:rgba(10,18,40,.55);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center">
+    <div style="width:100%;background:#fff;border-radius:22px 22px 0 0;padding:0 0 22px;animation:sheetUp .25s cubic-bezier(.32,1,.4,1) both;box-shadow:0 -8px 40px rgba(0,0,0,.18)">
+      <div style="width:32px;height:3px;border-radius:2px;background:#E2E8F0;margin:10px auto 0"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px">
+        <div>
+          <div style="font-size:13px;font-weight:900;color:#0F172A;letter-spacing:-.3px">Edit Identity Details</div>
+          <div style="font-size:9px;color:#94A3B8;font-weight:500;margin-top:1px">From your citizenship card scan</div>
+        </div>
+        <button onclick="closeCitEdit()" style="width:32px;height:32px;border-radius:50%;background:#F1F5F9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#64748B;transition:background .15s">✕</button>
+      </div>
+      <div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:12px">
+        <div class="field-group" style="margin:0">
+          <div class="field-label">Full Name <span class="field-req">*</span></div>
+          <input class="field-input" id="f-fullname" value="Ram Bahadur Shrestha" />
+          <div class="field-error-msg" id="err-fullname">Full name is required</div>
+        </div>
+        <div class="field-group" style="margin:0">
+          <div class="field-label">Citizenship No. <span class="field-req">*</span></div>
+          <input class="field-input" id="f-cit-no" value="34-01-76-12345" />
+          <div class="field-error-msg" id="err-cit-no">Citizenship number is required</div>
+        </div>
+      </div>
+      <div style="padding:14px 16px 0;display:flex;gap:8px">
+        <button onclick="closeCitEdit()" style="height:40px;padding:0 16px;border-radius:11px;border:1.5px solid #E2E8F0;background:none;font-size:12px;font-weight:600;color:#94A3B8;cursor:pointer;font-family:inherit">Cancel</button>
+        <button onclick="saveCitEdit()" class="btn-primary" style="flex:1;height:40px;font-size:12.5px">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirm Info Modal -->
   <div class="confirm-overlay" id="confirm-overlay">
     <div class="confirm-sheet">
@@ -723,6 +762,10 @@
           <div class="confirm-cell">
             <div class="confirm-cell-lbl">Father's Name</div>
             <input class="confirm-cell-input" value="Hari Prasad Shrestha" />
+          </div>
+          <div class="confirm-cell">
+            <div class="confirm-cell-lbl">Mother's Name</div>
+            <input class="confirm-cell-input" value="Sita Devi Shrestha" />
           </div>
         </div>
 
@@ -1151,13 +1194,20 @@
     <div class="step-pane active" id="pane-1">
       <div class="screen-body">
 
+        <!-- OCR Identity card — compact display row -->
+        <div class="card" style="background:linear-gradient(145deg,#EFF6FF,#F5F3FF);border:1.5px solid #C7D7FD;flex-direction:row;align-items:center;gap:10px;padding:10px 12px">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex-shrink:0">🪪</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="disp-fullname">Ram Bahadur Shrestha</div>
+            <div style="font-size:9.5px;color:#64748B;font-weight:500;margin-top:2px">Citizenship&nbsp;<span style="color:#2563EB;font-weight:700;letter-spacing:.3px" id="disp-cit-no">34-01-76-12345</span></div>
+          </div>
+          <button onclick="openCitEdit()" title="Edit" style="width:30px;height:30px;border-radius:8px;background:#DBEAFE;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+
         <div id="p1-tab-family">
           <div class="card">
-            <div class="field-group">
-              <div class="field-label">Mother's Name <span class="field-req">*</span></div>
-              <input class="field-input" id="f-mother" placeholder="Full name" />
-              <div class="field-error-msg" id="err-mother">Mother's name is required</div>
-            </div>
             <div class="field-group">
               <div class="field-label">Grandfather's Name <span class="field-req">*</span></div>
               <input class="field-input" id="f-gf" placeholder="Full name" />
@@ -1186,7 +1236,7 @@
               </div>
               <div class="spouse-body">
                 <div class="spouse-upload-area" id="spouse-cit-upload" onclick="markSpouseCit(this)">
-                  <div style="font-size:20px">🪪</div>
+                  <div style="font-size:14px">🪪</div>
                   <div class="spouse-upload-title">Upload Spouse's Citizenship</div>
                   <div style="font-size:9px;color:var(--muted);margin-top:1px">Name &amp; family details will be auto-filled</div>
                   <div class="spouse-upload-actions">
@@ -1209,12 +1259,7 @@
                     </div>
                     <input class="field-input" id="f-spouse" placeholder="Enter spouse's full name" />
                   </div>
-                  <div style="height:1px;background:#FDE8C8;margin:0 -1px"></div>
                   <div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-                      <div class="spouse-inlaw-label" style="padding:0;border:none;margin:0">🏠 IN-LAWS <span style="font-weight:500;text-transform:none;letter-spacing:0">(optional)</span></div>
-                      <span id="inlaw-ocr-badge" style="display:none;font-size:8px;background:#FEF9C3;color:#854D0E;font-weight:700;padding:1px 7px;border-radius:20px">OCR ✓</span>
-                    </div>
                     <div class="spouse-grid">
                       <div class="field-group" style="margin:0">
                         <div class="field-label">Father-in-Law</div>
@@ -1361,42 +1406,54 @@
     <div class="step-pane" id="pane-3" style="display:none;flex-direction:column;flex:1">
       <div class="screen-body">
 
+        <!-- Self-Declaration text card -->
         <div class="card">
           <div class="sec-hdr">
             <div class="sec-accent amber"></div>
             <span class="sec-icon">⚖️</span>
-            <span class="sec-title">Self Declaration</span>
-          </div>
-          <div id="confirm-info-row" style="background:#F0FDF4;border-radius:10px;padding:9px 12px;border:1px solid #BBF7D0;margin-bottom:2px;display:flex;align-items:center;gap:10px">
-            <div style="flex:1">
-              <div class="toggle-lbl" style="color:#065F46" id="confirm-info-title">Confirm Uploaded Information</div>
-              <div class="toggle-sub" style="color:#34D399" id="confirm-info-sub">Review &amp; verify the details we extracted</div>
+            <div>
+              <div class="sec-title">Self-Declaration</div>
+              <div style="font-size:9px;color:var(--muted);font-weight:500;margin-top:1px">Regarding Securities Transactions</div>
             </div>
-            <button id="confirm-info-btn" onclick="handleConfirmToggle()" style="flex-shrink:0;background:#059669;color:#fff;border:none;border-radius:9px;padding:7px 14px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:36px">Review →</button>
           </div>
-          <div class="toggle" id="confirm-info-toggle" style="display:none"></div>
-          <div class="toggle-row">
-            <div style="flex:1"><div class="toggle-lbl">Politically Exposed Person (PEP)</div><div class="toggle-sub">Self or immediate family member</div></div>
-            <div class="toggle" onclick="this.classList.toggle('on')"></div>
-          </div>
-          <div class="toggle-row">
-            <div style="flex:1"><div class="toggle-lbl">US Person</div><div class="toggle-sub">Citizenship or green card holder</div></div>
-            <div class="toggle" onclick="this.classList.toggle('on')"></div>
-          </div>
-          <div class="toggle-row">
-            <div style="flex:1"><div class="toggle-lbl">Non-Resident Nepali (NRN)</div><div class="toggle-sub">Living abroad with NRN status</div></div>
-            <div class="toggle" onclick="this.classList.toggle('on')"></div>
-          </div>
-          <div class="toggle-row">
-            <div style="flex:1"><div class="toggle-lbl">Opening DMAT &amp; Broker A/C (TMS)</div><div class="toggle-sub">I agree to open a DMAT &amp; TMS broker account</div></div>
-            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          <p style="font-size:11px;font-weight:600;color:var(--ink);line-height:1.6;margin:0">I/We hereby make the following declarations regarding securities transactions:</p>
+          <div style="display:flex;flex-direction:column;border:1px solid #F1F5F9;border-radius:10px;overflow:hidden">
+            <div style="display:flex;gap:10px;padding:9px 11px;background:#fff">
+              <span style="font-size:10px;font-weight:800;color:#2563EB;flex-shrink:0;min-width:14px">1.</span>
+              <span style="font-size:10px;color:var(--body);line-height:1.65;font-weight:500">The funds used by me/us to purchase securities have not been earned through activities that violate the prevailing laws relating to anti-money laundering.</span>
+            </div>
+            <div style="height:1px;background:#F1F5F9"></div>
+            <div style="display:flex;gap:10px;padding:9px 11px;background:#fff">
+              <span style="font-size:10px;font-weight:800;color:#2563EB;flex-shrink:0;min-width:14px">2.</span>
+              <span style="font-size:10px;color:var(--body);line-height:1.65;font-weight:500">I/We am/are aware of the risks associated with investments in securities.</span>
+            </div>
+            <div style="height:1px;background:#F1F5F9"></div>
+            <div style="display:flex;gap:10px;padding:9px 11px;background:#fff">
+              <span style="font-size:10px;font-weight:800;color:#2563EB;flex-shrink:0;min-width:14px">3.</span>
+              <span style="font-size:10px;color:var(--body);line-height:1.65;font-weight:500">I/We shall make or receive payment for the securities purchased by me/us within the prescribed time period.</span>
+            </div>
+            <div style="height:1px;background:#F1F5F9"></div>
+            <div style="display:flex;gap:10px;padding:9px 11px;background:#fff">
+              <span style="font-size:10px;font-weight:800;color:#2563EB;flex-shrink:0;min-width:14px">4.</span>
+              <span style="font-size:10px;color:var(--body);line-height:1.65;font-weight:500">I/We shall comply with all applicable laws, rules, and regulations related to securities and other prevailing legal provisions.</span>
+            </div>
+            <div style="height:1px;background:#F1F5F9"></div>
+            <div style="display:flex;gap:10px;padding:9px 11px;background:#fff">
+              <span style="font-size:10px;font-weight:800;color:#2563EB;flex-shrink:0;min-width:14px">5.</span>
+              <span style="font-size:10px;color:var(--body);line-height:1.65;font-weight:500">I/We am/are am / am not, are / are not included in the blacklist maintained by the Credit Information Center.</span>
+            </div>
           </div>
         </div>
 
-        <div class="consent-note">
-          <span>⚠️</span>
-          <span>By submitting I declare all information is true and accurate in accordance with <strong>SEBON/CDSC regulations</strong>.</span>
+        <!-- Confirm Uploaded Information -->
+        <div id="confirm-info-row" style="background:#F0FDF4;border-radius:10px;padding:9px 12px;border:1px solid #BBF7D0;display:flex;align-items:center;gap:10px">
+          <div style="flex:1">
+            <div class="toggle-lbl" style="color:#065F46" id="confirm-info-title">Confirm Uploaded Information</div>
+            <div class="toggle-sub" style="color:#34D399" id="confirm-info-sub">Review &amp; verify the details we extracted</div>
+          </div>
+          <button id="confirm-info-btn" onclick="handleConfirmToggle()" style="flex-shrink:0;background:#059669;color:#fff;border:none;border-radius:9px;padding:7px 14px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:36px">Review →</button>
         </div>
+        <div class="toggle" id="confirm-info-toggle" style="display:none"></div>
 
       </div>
       <div class="screen-footer">
@@ -1491,12 +1548,14 @@
     strip.innerHTML = STEPS.map((name, i) => {
       const n = i + 1;
       const done = n < currentStep, curr = n === currentStep;
+      const pct = Math.round((n / STEPS.length) * 100) + '%';
       return `<div class="step-item">
         <div class="step-dot ${done ? 'done' : curr ? 'curr' : ''}">${done ? '✓' : n}</div>
         <div class="step-lbl ${done ? 'done' : curr ? 'curr' : ''}">${name}</div>
+        <div class="step-pct ${done ? 'done' : curr ? 'curr' : ''}">${pct}</div>
       </div>`;
     }).join('');
-    document.getElementById('prog-bar').style.width = (currentStep / 3 * 100) + '%';
+    document.getElementById('prog-bar').style.width = (currentStep / STEPS.length * 100) + '%';
     const subs = ['Family & personal information', 'Employment & income details', 'Declarations & final confirmation'];
     document.getElementById('kyc-sub').textContent = subs[currentStep - 1];
   }
@@ -1605,9 +1664,11 @@
   }
 
   function fillDummyData() {
+    // Pane-1 — Identity (OCR)
+    document.getElementById('f-fullname').value = 'Ram Bahadur Shrestha';
+    document.getElementById('f-cit-no').value   = '34-01-76-12345';
     // Pane-1 — Family
-    document.getElementById('f-mother').value  = 'Sita Devi Shrestha';
-    document.getElementById('f-gf').value      = 'Krishna Prasad Shrestha';
+    document.getElementById('f-gf').value       = 'Krishna Prasad Shrestha';
     // Pane-1 — Employment
     const occ = document.getElementById('f-occ'); occ.options[1].selected = true; toggleOccFields();
     document.getElementById('f-biz-type').value    = 'Service Oriented';
@@ -1644,9 +1705,12 @@
   }
   function validate(step) {
     if (step === 1) {
-      const mother = document.getElementById('f-mother');
-      if (!mother.value.trim()) { showFieldErr('f-mother','err-mother'); toast("Mother's name is required", 'error'); return false; }
-      clearFieldErr('f-mother','err-mother');
+      const fn = document.getElementById('f-fullname');
+      if (!fn.value.trim()) { showFieldErr('f-fullname','err-fullname'); toast('Full name is required', 'error'); return false; }
+      clearFieldErr('f-fullname','err-fullname');
+      const cn = document.getElementById('f-cit-no');
+      if (!cn.value.trim()) { showFieldErr('f-cit-no','err-cit-no'); toast('Citizenship number is required', 'error'); return false; }
+      clearFieldErr('f-cit-no','err-cit-no');
       const gf = document.getElementById('f-gf');
       if (!gf.value.trim()) { showFieldErr('f-gf','err-gf'); toast("Grandfather's name is required", 'error'); return false; }
       clearFieldErr('f-gf','err-gf');
@@ -1701,6 +1765,25 @@
       document.getElementById('inlaw-ocr-badge').style.display  = 'inline-block';
       toast('✅ Spouse citizenship read — fields auto-filled', 'success');
     }, 1000);
+  }
+
+  function openCitEdit() {
+    document.getElementById('cit-edit-overlay').style.display = 'flex';
+  }
+  function closeCitEdit() {
+    document.getElementById('cit-edit-overlay').style.display = 'none';
+  }
+  function saveCitEdit() {
+    const name = document.getElementById('f-fullname').value.trim();
+    const cit  = document.getElementById('f-cit-no').value.trim();
+    if (!name) { showFieldErr('f-fullname','err-fullname'); toast('Full name is required', 'error'); return; }
+    clearFieldErr('f-fullname','err-fullname');
+    if (!cit) { showFieldErr('f-cit-no','err-cit-no'); toast('Citizenship number is required', 'error'); return; }
+    clearFieldErr('f-cit-no','err-cit-no');
+    document.getElementById('disp-fullname').textContent = name;
+    document.getElementById('disp-cit-no').textContent   = cit;
+    closeCitEdit();
+    toast('Identity details updated', 'success');
   }
 
   function toggleOccFields() {
@@ -1789,6 +1872,7 @@
   }
 
   renderSteps();
+  showPane(1);
   document.querySelectorAll('.field-input').forEach(f => f.addEventListener('input', () => {
     f.classList.remove('error');
     const errEl = document.getElementById('err-' + f.id.replace('f-',''));
