@@ -1,0 +1,3505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Broker 61 — KYC Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Brand */
+    --P:       #2461F5;   /* primary blue – Revolut-level electric */
+    --P-dark:  #1245CE;
+    --P-glow:  rgba(36,97,245,.22);
+    --accent:  #7C3AED;   /* violet accent */
+    --success: #00B37D;
+    --danger:  #F0483E;
+    --warn:    #F59E0B;
+    /* Neutrals */
+    --ink:     #0D1B2A;
+    --body:    #3D5166;
+    --muted:   #8DA0B3;
+    --border:  #E4EAF1;
+    --bg:      #EDF0F7;
+    --surface: #FFFFFF;
+    /* Shadows */
+    --sh-card: 0 2px 0 rgba(0,0,0,.02), 0 8px 28px rgba(13,27,42,.09);
+    --sh-btn:  0 6px 20px var(--P-glow);
+    --sh-in:   inset 0 1px 2px rgba(0,0,0,.04);
+    /* Header */
+    --hdr-a:   #071529;
+    --hdr-b:   #112554;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    background: #060D1A;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%,  #0E2456 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 100%, #1A0E3A 0%, transparent 60%);
+    display: flex; align-items: center; justify-content: center;
+    height: 100vh; gap: 28px; padding: 16px;
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  }
+
+  .viewport-scaler {
+    display: flex; align-items: center; gap: 28px;
+    transform-origin: center center;
+  }
+
+  /* ── Nav dots ── */
+  .nav-dots { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,.18); cursor: pointer;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .nav-dot.active { background: #fff; width: 9px; height: 9px; box-shadow: 0 0 10px rgba(255,255,255,.5); }
+  .nav-dot:hover  { background: rgba(255,255,255,.5); }
+
+  /* ── Phone shell ── */
+  .phone {
+    width: 390px; height: 844px; flex-shrink: 0;
+    border-radius: 54px;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,.1),
+      0 0 0 11px #0A0E1B,
+      0 0 0 13px rgba(255,255,255,.05),
+      0 40px 100px rgba(0,0,0,.8),
+      0 80px 160px rgba(36,97,245,.12);
+    overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+  }
+  .phone::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 118px; height: 33px; background: #0A0E1B;
+    border-radius: 0 0 22px 22px; z-index: 200;
+  }
+
+  /* ── Screens ── */
+  .screen {
+    display: none; flex-direction: column;
+    height: 100%; max-height: 100%; overflow: hidden;
+    background: var(--bg);
+  }
+  .screen.active { display: flex; }
+
+  /* ═══════════════════════════════════════
+     UNIFIED HEADER BAND (status + appbar)
+     — Revolut / N26 inspired dark gradient
+  ═══════════════════════════════════════ */
+  .status-bar {
+    height: 40px; padding: 12px 24px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0; font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,.75);
+    background: linear-gradient(180deg, var(--hdr-a) 0%, var(--hdr-b) 100%);
+    letter-spacing: .3px;
+  }
+
+  .app-bar {
+    padding: 4px 16px 14px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, var(--hdr-b) 0%, #152D6A 100%);
+  }
+  .back-btn {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.14);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: rgba(255,255,255,.8); flex-shrink: 0;
+    transition: all .15s; backdrop-filter: blur(8px);
+  }
+  .back-btn:hover { background: rgba(255,255,255,.18); }
+  .title-block { flex: 1; }
+  .screen-title {
+    font-size: 16px; font-weight: 800; color: #fff;
+    line-height: 1.2; letter-spacing: -.3px;
+  }
+  .screen-sub {
+    font-size: 10px; color: rgba(255,255,255,.5);
+    margin-top: 2px; font-weight: 500;
+  }
+  .step-chip {
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.85);
+    font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.16);
+    letter-spacing: .4px; flex-shrink: 0;
+  }
+
+  /* Progress — extends the dark header band */
+  .progress-wrap {
+    padding: 4px 16px 13px;
+    background: linear-gradient(180deg, #152D6A 0%, #112059 100%);
+    flex-shrink: 0;
+  }
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,.18);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.25);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60A5FA 0%, #818CF8 60%, #A78BFA 100%);
+    border-radius: 6px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 0 8px rgba(96,165,250,.6);
+  }
+  .progress-pct {
+    font-size: 10.5px; font-weight: 700;
+    color: rgba(255,255,255,.7);
+    text-align: right; margin-top: 5px; letter-spacing: .3px;
+  }
+
+  /* ── Screen body ── */
+  .screen-body {
+    flex: 1; padding: 12px 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+    gap: 8px; min-height: 0;
+  }
+
+  /* ── Footer ── */
+  .screen-footer {
+    padding: 10px 16px 22px; flex-shrink: 0;
+    display: flex; flex-direction: row; align-items: center; gap: 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .screen-footer .btn-primary { flex: 1; width: auto; }
+
+  /* ── Primary button ── */
+  .btn-primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--P), var(--P-dark));
+    color: #fff; font-size: 13.5px; font-weight: 700;
+    border: none; border-radius: 14px; cursor: pointer;
+    letter-spacing: .2px;
+    box-shadow: var(--sh-btn);
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit;
+  }
+  .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 10px 28px var(--P-glow); }
+  .btn-primary:active { transform: scale(.97); opacity: .92; box-shadow: none; }
+
+  .btn-secondary {
+    width: 100%; padding: 12px;
+    background: transparent; color: var(--P);
+    font-size: 12.5px; font-weight: 600;
+    border: 1.5px solid var(--border); border-radius: 14px;
+    cursor: pointer; font-family: inherit;
+    transition: all .15s;
+  }
+  .btn-secondary:hover { background: #EEF3FE; border-color: #B3C9FC; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface); border-radius: 18px;
+    padding: 13px 14px;
+    border: 1px solid rgba(228,234,241,.8);
+    box-shadow: var(--sh-card); flex-shrink: 0;
+  }
+  .card-label {
+    font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Field inputs ── */
+  .field-row   { display: flex; gap: 7px; }
+  .field-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .field-label {
+    font-size: 10px; font-weight: 600; color: var(--body);
+    letter-spacing: .1px;
+  }
+  .field-input {
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 11px; padding: 0 11px;
+    font-size: 12.5px; color: var(--ink); width: 100%;
+    outline: none; font-family: inherit; height: 37px; font-weight: 500;
+    box-shadow: var(--sh-in);
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .field-input:focus {
+    border-color: var(--P); background: #fff;
+    box-shadow: 0 0 0 3.5px rgba(36,97,245,.12);
+  }
+  .field-input.prefilled { background: #E8FBF4; border-color: #6FD4AD; color: #076550; font-weight: 600; }
+  .field-input.ocr-fill  { background: #EEF3FE; border-color: #9DB8FA; color: #1245CE; font-weight: 600; }
+  .field-input.readonly  { background: #F6F8FB; color: var(--muted); }
+  select.field-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238DA0B3' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 9px center;
+    background-size: 14px; padding-right: 28px; cursor: pointer;
+  }
+
+  /* ── Upload area ── */
+  .upload-area {
+    border: 2px dashed #93C5FD; border-radius: 18px;
+    background: linear-gradient(145deg, #EEF5FF 0%, #F3EEFF 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; text-align: center;
+    padding: 14px 18px; transition: all .22s;
+    flex: 0 0 auto;
+  }
+  .upload-area:hover { border-color: var(--P); background: linear-gradient(145deg,#EAF1FF,#ECE5FF); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(36,97,245,.12); }
+  .upload-area.done  { border-color: var(--success); background: linear-gradient(145deg,#E6FBF4,#ECFDF5); }
+  .upload-icon  { font-size: 30px; }
+  .upload-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .upload-hint  { font-size: 10.5px; color: var(--muted); line-height: 1.5; font-weight: 500; }
+  .upload-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .upload-btn {
+    padding: 6px 14px; border-radius: 22px; font-size: 11px;
+    font-weight: 700; border: none; cursor: pointer;
+    font-family: inherit; transition: all .15s;
+  }
+  .upload-btn.cam { background: #DBEAFE; color: #1D4ED8; }
+  .upload-btn.cam:hover { background: #BFDBFE; }
+  .upload-btn.gal { background: #EDE9FE; color: #6D28D9; }
+  .upload-btn.gal:hover { background: #DDD6FE; }
+
+  /* ── Toggle rows ── */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+  }
+  .toggle-row + .toggle-row { border-top: none; border-radius: 0; }
+  .toggle-row:first-child { border-radius: 14px 14px 0 0; }
+  .toggle-row:last-child  { border-radius: 0 0 14px 14px; }
+  .toggle-row:only-child  { border-radius: 14px; }
+  .toggle-lbl { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .toggle-sub { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+  .toggle {
+    width: 44px; height: 26px; background: #CBD5E1;
+    border-radius: 13px; position: relative; cursor: pointer;
+    transition: background .22s; flex-shrink: 0;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,.12);
+  }
+  .toggle.on { background: var(--success); box-shadow: 0 3px 10px rgba(0,179,125,.35); }
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 22px; height: 22px; background: #fff;
+    border-radius: 50%; top: 2px; left: 2px;
+    transition: left .22s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  }
+  .toggle.on::after { left: 20px; }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: flex; background: var(--surface); flex-shrink: 0;
+    border-bottom: 2px solid #E4E9F2; gap: 0; padding: 0 4px;
+  }
+  .tab-btn {
+    flex: 1; padding: 9px 4px 8px; border: none;
+    background: transparent; font-size: 10px; font-weight: 700;
+    color: var(--muted); cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border-bottom: 2.5px solid transparent; margin-bottom: -2px;
+    transition: color .2s, border-color .2s; white-space: nowrap;
+    letter-spacing: .2px;
+  }
+  .tab-btn .tab-icon { font-size: 18px; line-height: 1; }
+  .tab-btn.active {
+    color: var(--P); border-bottom-color: var(--P);
+  }
+  .tab-pane { display: none; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; padding-bottom: 8px; }
+  .tab-pane.active { display: flex; }
+
+  /* ── QR box ── */
+  .qr-box {
+    background: linear-gradient(135deg, #0B1525, #162850);
+    border-radius: 16px; height: 122px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    position: relative; overflow: hidden; cursor: pointer; flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.07);
+    box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  }
+  .qr-c { position: absolute; width: 22px; height: 22px; border-color: #60A5FA; border-style: solid; border-width: 0; }
+  .qr-c.tl { top: 16px; left: 16px; border-top-width: 2.5px; border-left-width: 2.5px; border-radius: 4px 0 0 0; }
+  .qr-c.tr { top: 16px; right: 16px; border-top-width: 2.5px; border-right-width: 2.5px; border-radius: 0 4px 0 0; }
+  .qr-c.bl { bottom: 16px; left: 16px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-radius: 0 0 0 4px; }
+  .qr-c.br { bottom: 16px; right: 16px; border-bottom-width: 2.5px; border-right-width: 2.5px; border-radius: 0 0 4px 0; }
+  .qr-line {
+    position: absolute; width: calc(100% - 48px); height: 1.5px;
+    background: linear-gradient(90deg, transparent, #60A5FA 30%, #A78BFA 70%, transparent);
+    animation: scan 2s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0%,100% { top: 22px; opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    50%  { top: calc(100% - 26px); }
+  }
+  .qr-txt { color: rgba(255,255,255,.4); font-size: 11px; font-weight: 600; }
+
+  /* ── Info pills ── */
+  .pill {
+    display: flex; align-items: center; gap: 7px;
+    background: #EEF3FE; border: 1px solid #B3C9FC;
+    border-radius: 11px; padding: 7px 12px;
+    font-size: 10.5px; color: #1245CE; font-weight: 500; flex-shrink: 0;
+  }
+  .pill.warn  { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+  .pill.good  { background: #E6FBF4; border-color: #6FD4AD; color: #075741; }
+  .pill.alert { background: #FFF2F1; border-color: #FECACA; color: #B91C1C; }
+
+  /* ── Collapsible ── */
+  .collapsible {
+    display: none; flex-direction: column; gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--border); margin-top: 4px;
+  }
+  .collapsible.open { display: flex; }
+
+  /* ── Summary card ── */
+  .summary {
+    border-radius: 20px; padding: 15px 17px; color: #fff; flex-shrink: 0;
+    background: linear-gradient(135deg, #071529 0%, #1B3A7A 60%, #0E2456 100%);
+    box-shadow: 0 10px 30px rgba(7,21,41,.45);
+    position: relative; overflow: hidden;
+  }
+  .summary::before {
+    content: ''; position: absolute;
+    top: -30px; right: -30px; width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(124,58,237,.25) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .summary::after {
+    content: ''; position: absolute;
+    bottom: -40px; left: -20px; width: 130px; height: 130px;
+    background: radial-gradient(circle, rgba(36,97,245,.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .summary-name { font-size: 15px; font-weight: 800; margin-bottom: 2px; letter-spacing: -.2px; position: relative; z-index: 1; }
+  .summary-id   { font-size: 10px; color: rgba(255,255,255,.5); font-weight: 500; position: relative; z-index: 1; }
+  .summary-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; position: relative; z-index: 1; }
+  .summary-chip {
+    background: rgba(255,255,255,.1); color: rgba(255,255,255,.85);
+    font-size: 9.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px);
+  }
+
+  /* ── Signature pad ── */
+  .sig-pad {
+    border: 2px dashed #C8D7EC; border-radius: 14px;
+    padding: 14px; text-align: center; cursor: pointer;
+    color: var(--muted); font-size: 11px; font-weight: 600;
+    background: var(--surface); display: flex;
+    align-items: center; justify-content: center; gap: 7px;
+    flex-shrink: 0; transition: all .2s;
+  }
+  .sig-pad:hover, .sig-pad.done {
+    border-color: var(--success); background: #E6FBF4; color: #076550;
+  }
+
+  /* ── Doc mini ── */
+  .doc-mini {
+    flex: 1; border: 2px dashed #C8D7EC; border-radius: 14px;
+    padding: 12px 8px; text-align: center; cursor: pointer;
+    background: var(--surface); transition: all .15s;
+  }
+  .doc-mini:hover { border-color: var(--P); background: #EEF3FE; }
+  .doc-mini.done  { border-color: var(--success); background: #E6FBF4; }
+  .doc-mini .d-icon  { font-size: 20px; }
+  .doc-mini .d-label { font-size: 10px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .doc-mini .d-hint  { font-size: 9px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+  /* ── Nominee Bottom Sheet ── */
+  .nom-sheet-overlay {
+    position: absolute; inset: 0; z-index: 9000;
+    background: rgba(5,14,30,.55); backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .nom-sheet-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .nom-sheet {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 9100;
+    background: #F0F3F7; border-radius: 24px 24px 0 0;
+    display: flex; flex-direction: column;
+    max-height: 82%; transform: translateY(100%);
+    transition: transform .38s cubic-bezier(.32,0,.15,1);
+    box-shadow: 0 -8px 40px rgba(0,0,0,.22);
+  }
+  .nom-sheet.open { transform: translateY(0); }
+
+  .nom-sheet-handle {
+    width: 40px; height: 4px; border-radius: 4px;
+    background: rgba(0,0,0,.15); margin: 10px auto 0; flex-shrink: 0;
+  }
+  .nom-sheet-head {
+    background: linear-gradient(115deg, #059669, #10B981 55%, #34D399);
+    padding: 13px 16px 14px; margin: 10px 12px 0;
+    border-radius: 16px; display: flex; align-items: center; gap: 11px; flex-shrink: 0;
+  }
+  .nom-sheet-head-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,.2); display: flex; align-items: center;
+    justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .nom-sheet-head-title { font-size: 13px; font-weight: 800; color: #fff; }
+  .nom-sheet-head-sub   { font-size: 10px; color: rgba(255,255,255,.65); font-weight: 500; margin-top: 1px; }
+  .nom-sheet-close {
+    margin-left: auto; background: rgba(255,255,255,.2); border: none;
+    color: #fff; font-size: 16px; width: 28px; height: 28px;
+    border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-family: inherit; flex-shrink: 0;
+    transition: background .15s;
+  }
+  .nom-sheet-close:hover { background: rgba(255,255,255,.35); }
+
+  .nom-sheet-body {
+    flex: 1; overflow-y: auto; padding: 12px 12px 4px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .nom-sheet-footer {
+    padding: 10px 12px 18px; flex-shrink: 0;
+    background: #F0F3F7; border-top: 1px solid var(--border);
+  }
+
+  /* Cards inside sheet */
+  .nom-id-card {
+    background: #fff; border-radius: 12px; padding: 11px 13px;
+    border: 1px solid #BBF7D0; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 2px 8px rgba(5,150,105,.07);
+  }
+  .nom-id-label {
+    font-size: 10px; font-weight: 800; color: #059669;
+    text-transform: uppercase; letter-spacing: .7px;
+    padding-bottom: 8px; border-bottom: 1px solid #BBF7D0;
+  }
+  .nom-docs-card {
+    background: #fff; border-radius: 12px; padding: 11px 13px;
+    border: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px;
+  }
+  .nom-docs-label {
+    font-size: 10px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .7px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+
+  /* Saved nominee summary pill */
+  .nom-summary {
+    display: none; align-items: center; gap: 10px;
+    background: #ECFDF5; border: 1.5px solid #6EE7B7;
+    border-radius: 13px; padding: 10px 13px;
+    animation: fadeUp .3s ease both;
+    cursor: pointer;
+  }
+  .nom-summary.visible { display: flex; }
+  .nom-summary-icon { font-size: 24px; }
+  .nom-summary-name { font-size: 12px; font-weight: 800; color: #065F46; }
+  .nom-summary-rel  { font-size: 10px; color: #059669; font-weight: 600; margin-top: 1px; }
+  .nom-summary-edit {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    color: #059669; background: rgba(5,150,105,.1);
+    border: none; border-radius: 20px; padding: 4px 10px;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── Spouse / Family reveal section ── */
+  #spouse-wrap {
+    border-radius: 16px; overflow: hidden;
+    border: 1.5px solid #C7D7FD;
+    background: #F8FAFF;
+    animation: spouseSlideIn .32s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  @keyframes spouseSlideIn {
+    from { opacity: 0; transform: translateY(-10px) scaleY(.95); }
+    to   { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
+  .spouse-header {
+    background: linear-gradient(115deg, #1952E8, #2461F5 60%, #7C3AED);
+    padding: 11px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .spouse-header-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(255,255,255,.18); display: flex; align-items: center;
+    justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .spouse-header-title { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .spouse-header-sub   { font-size: 10px; color: rgba(255,255,255,.6); font-weight: 500; margin-top: 1px; }
+
+  .spouse-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Required spouse name — highlighted */
+  .spouse-primary {
+    background: #fff; border-radius: 12px; padding: 11px 13px;
+    border: 1.5px solid #B3C9FC;
+    box-shadow: 0 2px 8px rgba(36,97,245,.08);
+  }
+  .spouse-primary .field-label {
+    color: var(--P); font-weight: 800; font-size: 11px;
+  }
+  .spouse-primary .field-input {
+    border-color: #C7D7FD; background: #fff;
+  }
+  .spouse-primary .field-input:focus { border-color: var(--P); }
+
+  /* Optional fields sub-card */
+  .spouse-optional-card {
+    background: #fff; border-radius: 12px; padding: 11px 13px;
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .spouse-optional-label {
+    font-size: 10px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .7px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .spouse-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* In-laws sub-card */
+  .spouse-inlaw-card {
+    background: #FFF8F0; border-radius: 12px; padding: 11px 13px;
+    border: 1px solid #FDE8C8;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .spouse-inlaw-label {
+    font-size: 10px; font-weight: 800; color: #B45309;
+    text-transform: uppercase; letter-spacing: .7px;
+    padding-bottom: 8px; border-bottom: 1px solid #FDE8C8;
+  }
+
+  /* ── Landing screen ── */
+  #screen-landing {
+    background: #F0F3F7;
+    overflow: hidden;
+  }
+
+  /* Landing: top hero */
+  .land-hero {
+    background: linear-gradient(155deg, #050E1C 0%, #0D2158 52%, #170C35 100%);
+    padding: 0 0 0 0;
+    position: relative; overflow: hidden; flex-shrink: 0;
+    display: flex; flex-direction: column;
+  }
+  /* Decorative circles */
+  .land-hero::before {
+    content: ''; position: absolute;
+    width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(36,97,245,.22) 0%, transparent 65%);
+    top: -80px; right: -80px; pointer-events: none;
+  }
+  .land-hero::after {
+    content: ''; position: absolute;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,.25) 0%, transparent 65%);
+    bottom: 30px; left: -40px; pointer-events: none;
+  }
+
+  .land-status {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 18px 0; font-size: 11px; font-weight: 600;
+    color: rgba(255,255,255,.55); flex-shrink: 0;
+  }
+
+  .land-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 20px 0; position: relative; z-index: 1;
+  }
+  .land-logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--P), #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #fff;
+    box-shadow: 0 4px 16px rgba(36,97,245,.4);
+    flex-shrink: 0;
+  }
+  .land-broker-name { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: -.2px; }
+  .land-broker-sub  { font-size: 10px; color: rgba(255,255,255,.4); font-weight: 500; margin-top: 1px; }
+
+  .land-chart {
+    position: relative; z-index: 1;
+    padding: 14px 20px 0;
+    display: flex; align-items: flex-end; gap: 6px; height: 96px;
+  }
+  .chart-bar {
+    flex: 1; border-radius: 6px 6px 0 0;
+    background: rgba(255,255,255,.1);
+    transition: height .3s;
+  }
+  .chart-bar.hi  { background: linear-gradient(180deg, #60A5FA, rgba(96,165,250,.3)); }
+  .chart-bar.mid { background: linear-gradient(180deg, rgba(96,165,250,.6), rgba(96,165,250,.15)); }
+  .chart-line {
+    position: absolute; top: 22px; left: 20px; right: 20px; height: 1px;
+    background: rgba(255,255,255,.06);
+  }
+  .chart-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    background: #60A5FA; border: 2px solid #fff;
+    box-shadow: 0 0 8px rgba(96,165,250,.6);
+    top: 10px; right: 40px;
+  }
+
+  .land-headline {
+    position: relative; z-index: 1;
+    padding: 14px 20px 22px;
+  }
+  .land-h1 {
+    font-size: 26px; font-weight: 900; color: #fff;
+    line-height: 1.2; letter-spacing: -.6px;
+  }
+  .land-h1 span { color: #60A5FA; }
+  .land-p {
+    font-size: 12px; color: rgba(255,255,255,.55); font-weight: 500;
+    line-height: 1.6; margin-top: 8px;
+  }
+
+  /* Landing: bottom card */
+  .land-card {
+    flex: 1; background: #F0F3F7; border-radius: 26px 26px 0 0;
+    padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px;
+    margin-top: -2px; position: relative; z-index: 2; overflow: hidden;
+  }
+  .land-doc-block {
+    background: #fff; border-radius: 18px;
+    border: 1.5px solid #E4E9F2;
+    border-top: 4px solid #F97316;
+    padding: 13px 14px 12px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 4px 18px rgba(13,27,42,.08);
+  }
+  .land-card-title {
+    font-size: 12px; font-weight: 900; color: var(--ink);
+    letter-spacing: .1px; margin-bottom: 0;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .land-card-title span.badge {
+    font-size: 9px; font-weight: 800; background: #FFF7ED;
+    color: #C2410C; border: 1px solid #FDBA74;
+    border-radius: 20px; padding: 2px 8px; letter-spacing: .3px;
+  }
+  .land-doc-list { display: flex; flex-direction: column; gap: 6px; }
+  .land-doc-item {
+    background: #F8FAFC; border-radius: 11px;
+    border: 1px solid #EEF2F7;
+    padding: 9px 12px; display: flex; align-items: center; gap: 11px;
+    animation: fadeUp .35s ease both;
+  }
+  .land-doc-item.required {
+    background: #FFF8F6; border-color: #FECACA;
+    border-left: 3px solid #EF4444;
+  }
+  .land-doc-item:nth-child(1) { animation-delay: .05s; }
+  .land-doc-item:nth-child(2) { animation-delay: .12s; }
+  .land-doc-item:nth-child(3) { animation-delay: .19s; }
+  .land-doc-item:nth-child(4) { animation-delay: .26s; }
+  .land-doc-icon {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+  .land-doc-icon.blue   { background: #EFF4FF; }
+  .land-doc-icon.green  { background: #ECFDF5; }
+  .land-doc-icon.amber  { background: #FFFBEB; }
+  .land-doc-icon.purple { background: #F5F3FF; }
+  .land-doc-label { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .land-doc-hint  { font-size: 9.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .land-doc-badge {
+    margin-left: auto; flex-shrink: 0;
+    font-size: 9px; font-weight: 800; padding: 3px 9px; border-radius: 20px;
+  }
+  .land-doc-badge.req { background: #FEE2E2; color: #991B1B; }
+  .land-doc-badge.opt { background: #D1FAE5; color: #065F46; }
+
+  .land-time-row {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg,#EEF3FE,#EDE9FE);
+    border: 1px solid #C7D7FD; border-radius: 12px; padding: 10px 13px;
+    font-size: 11px; font-weight: 600; color: var(--body);
+  }
+
+  /* Start KYC hot button */
+  .land-cta-wrap {
+    position: relative; border-radius: 18px;
+  }
+  /* Outer pulse ring */
+  .land-cta-wrap::before {
+    content: ''; position: absolute; inset: -4px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--P), #7C3AED, var(--P));
+    background-size: 200% 200%;
+    animation: ctaRingPulse 2s ease-in-out infinite, ctaGradShift 3s linear infinite;
+    opacity: .55; z-index: 0;
+  }
+  @keyframes ctaRingPulse {
+    0%,100% { opacity:.4; transform:scale(1); }
+    50%      { opacity:.75; transform:scale(1.02); }
+  }
+  @keyframes ctaGradShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .land-cta {
+    position: relative; z-index: 1;
+    background: linear-gradient(115deg, #1952E8 0%, #2461F5 40%, #7C3AED 100%);
+    background-size: 200% 200%;
+    color: #fff; font-size: 14px; font-weight: 900; letter-spacing: .3px;
+    border: none; border-radius: 16px; padding: 15px 20px;
+    width: 100%; cursor: pointer; font-family: inherit;
+    box-shadow: 0 8px 28px rgba(36,97,245,.55), 0 2px 8px rgba(0,0,0,.15);
+    transition: transform .18s, box-shadow .18s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    animation: ctaBtnShift 4s linear infinite;
+    overflow: hidden;
+  }
+  /* Shimmer sweep */
+  .land-cta::after {
+    content: ''; position: absolute;
+    top: 0; left: -75%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+    animation: ctaShimmer 2.4s ease-in-out infinite;
+    transform: skewX(-18deg);
+  }
+  @keyframes ctaShimmer {
+    0%   { left: -75%; }
+    60%,100% { left: 125%; }
+  }
+  @keyframes ctaBtnShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  .land-cta:hover  { transform: translateY(-3px) scale(1.01); box-shadow: 0 14px 36px rgba(36,97,245,.65); }
+  .land-cta:active { transform: scale(.97); box-shadow: 0 4px 12px rgba(36,97,245,.4); }
+  /* Arrow bounce */
+  .cta-arrow {
+    display: inline-flex; animation: arrowBounce 1.2s ease-in-out infinite;
+    font-style: normal; font-size: 18px;
+  }
+  @keyframes arrowBounce {
+    0%,100% { transform: translateX(0); }
+    50%      { transform: translateX(5px); }
+  }
+
+  /* ── Success screen ── */
+  #screen-success {
+    background: #F0F3F7;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* Top hero band */
+  .success-hero {
+    background: linear-gradient(160deg, #071529 0%, #0F2456 55%, #1A0B38 100%);
+    padding: 44px 24px 36px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 14px; text-align: center; position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .success-hero::before {
+    content: ''; position: absolute;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(96,165,250,.18) 0%, transparent 70%);
+    top: -60px; left: -60px;
+  }
+  .success-hero::after {
+    content: ''; position: absolute;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(167,139,250,.2) 0%, transparent 70%);
+    bottom: -40px; right: -30px;
+  }
+
+  .success-check {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, #059669, #047857);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; position: relative; z-index: 1;
+    box-shadow: 0 0 0 10px rgba(5,150,105,.15), 0 0 0 20px rgba(5,150,105,.07);
+    animation: successPop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes successPop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .success-hero-title {
+    font-size: 22px; font-weight: 900; color: #fff;
+    letter-spacing: -.5px; position: relative; z-index: 1;
+    animation: fadeUp .4s .2s ease both;
+  }
+  .success-hero-sub {
+    font-size: 12px; color: rgba(255,255,255,.55);
+    font-weight: 500; line-height: 1.6; position: relative; z-index: 1;
+    animation: fadeUp .4s .3s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Ref number card */
+  .success-ref-card {
+    background: rgba(255,255,255,.08); border-radius: 14px;
+    padding: 10px 20px; width: 100%;
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(12px); position: relative; z-index: 1;
+    animation: fadeUp .4s .4s ease both;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ref-lbl { font-size: 9px; color: rgba(255,255,255,.4); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 3px; }
+  .ref-num  { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: .5px; }
+  .ref-copy {
+    background: rgba(255,255,255,.12); border: none; color: rgba(255,255,255,.7);
+    font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 20px;
+    cursor: pointer; font-family: inherit; transition: all .15s; flex-shrink: 0;
+  }
+  .ref-copy:hover { background: rgba(255,255,255,.22); color: #fff; }
+
+  /* Status timeline */
+  .success-timeline {
+    display: flex; flex-direction: column; gap: 0;
+    background: var(--surface); border-radius: 18px;
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: var(--sh-card); flex-shrink: 0;
+  }
+  .tl-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; position: relative;
+  }
+  .tl-item + .tl-item { border-top: 1px solid var(--border); }
+  .tl-dot {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .tl-dot.done   { background: #DCFCE7; }
+  .tl-dot.active { background: #FEF9C3; }
+  .tl-dot.pending{ background: #F1F5F9; }
+  .tl-label { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .tl-sub   { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+  .tl-badge {
+    margin-left: auto; flex-shrink: 0;
+    font-size: 9px; font-weight: 800; padding: 3px 9px; border-radius: 20px;
+  }
+  .tl-badge.done    { background: #DCFCE7; color: #166534; }
+  .tl-badge.active  { background: #FEF9C3; color: #854D0E; }
+  .tl-badge.pending { background: #F1F5F9; color: var(--muted); }
+
+  /* Next steps card */
+  .success-next {
+    background: linear-gradient(135deg, #EEF3FE, #EDE9FE);
+    border: 1px solid #B3C9FC; border-radius: 18px;
+    padding: 13px 15px; flex-shrink: 0;
+    box-shadow: var(--sh-card);
+  }
+  .success-next-title { font-size: 11px; font-weight: 800; color: var(--P); margin-bottom: 8px; }
+  .next-item {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 11px; font-weight: 600; color: var(--body);
+    padding: 4px 0;
+  }
+  .next-item + .next-item { border-top: 1px solid rgba(179,201,252,.4); }
+  .next-num {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--P);
+    color: #fff; font-size: 9px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ── Segmented control ── */
+  .seg-ctrl {
+    display: flex; background: #DFE5EF;
+    border-radius: 12px; padding: 3px; gap: 2px;
+  }
+  .seg-btn {
+    flex: 1; padding: 8px; border: none; border-radius: 9px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    background: transparent; color: var(--muted);
+    transition: all .2s; font-family: inherit;
+  }
+  .seg-btn.active {
+    background: var(--surface); color: var(--P);
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+  }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 2px 0; flex-shrink: 0; }
+
+  /* ── OCR grid ── */
+  .ocr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .ocr-item {
+    background: var(--bg); border-radius: 13px;
+    padding: 9px 12px; border: 1px solid var(--border);
+  }
+  .ocr-item.span2 { grid-column: span 2; }
+  .ocr-key { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+  .ocr-val { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .ocr-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: #D1FAE5; color: #065F46;
+    font-size: 9px; font-weight: 800;
+    padding: 2px 7px; border-radius: 8px; margin-top: 4px;
+  }
+
+  /* ── Radio group ── */
+  .radio-group { display: flex; gap: 8px; }
+  .radio-opt {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 10px 8px; text-align: center; cursor: pointer;
+    transition: all .15s; background: var(--surface);
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+  .radio-opt.selected {
+    border-color: var(--P); background: #EEF3FE;
+    box-shadow: 0 0 0 3px rgba(36,97,245,.12);
+  }
+  .radio-opt .r-icon  { font-size: 18px; margin-bottom: 3px; }
+  .radio-opt .r-label { font-size: 11px; font-weight: 700; color: var(--ink); }
+
+  /* ── Date field ── */
+  .date-wrap { position: relative; }
+  .date-wrap input[type="date"] { padding-right: 28px; cursor: pointer; }
+  .date-wrap input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; width: 100%; cursor: pointer; }
+  .cal-icon { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; }
+
+  /* ════════════════════════════════════════
+     PREMIUM UI LAYER
+  ════════════════════════════════════════ */
+
+  /* Screen position for absolute children */
+  .screen { position: relative; }
+
+  /* Screen entrance animation */
+  .screen.active { animation: screenIn .3s cubic-bezier(.25,0,.25,1) both; }
+  @keyframes screenIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── Step strip ── */
+  .step-strip { display:flex; align-items:center; margin-bottom:8px; }
+  .step-node {
+    width:22px; height:22px; border-radius:50%;
+    background:rgba(255,255,255,.1); color:rgba(255,255,255,.3);
+    font-size:9px; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; transition:all .3s; cursor:default;
+    border:1.5px solid rgba(255,255,255,.08);
+  }
+  .step-node.done { color:#fff; cursor:pointer; }
+  .step-node.done:hover { filter:brightness(1.15); }
+  .step-node.curr { background:#fff; border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,.45); font-size:10px; }
+  .step-line { flex:1; height:2px; background:rgba(255,255,255,.12); margin:0 3px; transition:background .4s; border-radius:2px; }
+
+  /* ── Toast ── */
+  .toast-wrap { position:absolute; bottom:90px; left:50%; transform:translateX(-50%); z-index:9999; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:6px; width:92%; }
+  .toast { background:rgba(13,27,42,.94); color:#fff; font-size:11.5px; font-weight:600; padding:10px 20px; border-radius:24px; border:1px solid rgba(255,255,255,.1); backdrop-filter:blur(20px); box-shadow:0 8px 24px rgba(0,0,0,.4); animation:toastIn .3s ease,toastOut .3s 2.5s ease forwards; white-space:nowrap; text-align:center; }
+  .toast.success { background:rgba(5,150,105,.95); border-color:rgba(255,255,255,.15); }
+  .toast.error   { background:rgba(220,38,38,.95); border-color:rgba(255,255,255,.12); }
+  .toast.info    { background:rgba(36,97,245,.95); border-color:rgba(255,255,255,.12); }
+  @keyframes toastIn  { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes toastOut { to{opacity:0;transform:translateY(-8px)} }
+
+  /* ── Support FAB ── */
+  .fab-support {
+    position: absolute; bottom: 22px; right: 16px; z-index: 8000;
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--P), #1245CE);
+    box-shadow: 0 4px 16px rgba(36,97,245,.45), 0 1px 4px rgba(0,0,0,.2);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; transition: transform .18s, box-shadow .18s;
+    animation: fabIn .4s .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .fab-support:hover { transform: scale(1.1); box-shadow: 0 6px 22px rgba(36,97,245,.55); }
+  .fab-support:active { transform: scale(.94); }
+  @keyframes fabIn { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }
+
+  /* Support drawer */
+  .fab-drawer {
+    position: absolute; bottom: 80px; right: 16px; z-index: 7999;
+    background: var(--surface); border-radius: 18px; width: 224px;
+    box-shadow: 0 8px 32px rgba(13,27,42,.18), 0 2px 8px rgba(0,0,0,.08);
+    border: 1px solid var(--border); overflow: hidden;
+    transform: scale(.85) translateY(10px); transform-origin: bottom right;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s cubic-bezier(.34,1.4,.64,1);
+  }
+  .fab-drawer.open { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+  .fab-drawer-header {
+    background: linear-gradient(135deg, #071529, #112554);
+    padding: 12px 14px 10px; color: #fff;
+  }
+  .fab-drawer-header strong { display: block; font-size: 12px; font-weight: 800; }
+  .fab-drawer-header span   { font-size: 10px; color: rgba(255,255,255,.5); font-weight: 500; }
+  .fab-drawer-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 14px; font-size: 12px; font-weight: 600; color: var(--ink);
+    cursor: pointer; transition: background .12s; text-decoration: none;
+  }
+  .fab-drawer-item + .fab-drawer-item { border-top: 1px solid var(--border); }
+  .fab-drawer-item:hover { background: #F5F7FA; }
+  .fab-drawer-item .di { font-size: 18px; flex-shrink: 0; }
+  .fab-drawer-item small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+
+  /* ── OCR overlay ── */
+  .ocr-overlay { position:absolute; inset:0; z-index:500; background:rgba(5,14,30,.96); display:none; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+  .ocr-overlay.active { display:flex; }
+  .ocr-frame { width:240px; height:154px; border:2px solid rgba(96,165,250,.45); border-radius:14px; position:relative; overflow:hidden; background:linear-gradient(135deg,#080f1c,#111f40); display:flex; align-items:center; justify-content:center; }
+  .ocr-scan-line { position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,#60A5FA 40%,#A78BFA,transparent); animation:ocrScan 1.3s ease-in-out infinite; }
+  @keyframes ocrScan { 0%,100%{top:4px} 50%{top:148px} }
+  .ocr-corner { position:absolute; width:14px; height:14px; border-color:#60A5FA; border-style:solid; border-width:0; }
+  .ocr-corner.tl{top:8px;left:8px;border-top-width:2px;border-left-width:2px;border-radius:2px 0 0 0}
+  .ocr-corner.tr{top:8px;right:8px;border-top-width:2px;border-right-width:2px;border-radius:0 2px 0 0}
+  .ocr-corner.bl{bottom:8px;left:8px;border-bottom-width:2px;border-left-width:2px;border-radius:0 0 0 2px}
+  .ocr-corner.br{bottom:8px;right:8px;border-bottom-width:2px;border-right-width:2px;border-radius:0 0 2px 0}
+  .ocr-dots { display:flex; gap:7px; }
+  .ocr-dot { width:8px; height:8px; border-radius:50%; background:#60A5FA; animation:dotPulse .7s infinite alternate; }
+  .ocr-dot:nth-child(2){animation-delay:.15s} .ocr-dot:nth-child(3){animation-delay:.3s}
+  @keyframes dotPulse{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+  .ocr-result { display:none; flex-direction:column; align-items:center; gap:12px; animation:popIn .4s cubic-bezier(.34,1.56,.64,1); }
+  .ocr-checkmark { width:60px; height:60px; border-radius:50%; background:var(--success); display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:0 0 30px rgba(0,179,125,.5); }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+
+  /* ── Signature canvas ── */
+  .sig-canvas-wrap { border:2px dashed #C8D7EC; border-radius:14px; background:var(--surface); position:relative; overflow:hidden; flex-shrink:0; transition:border-color .25s, background .25s; }
+  .sig-canvas-wrap canvas { display:block; cursor:crosshair; touch-action:none; }
+  .sig-placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted); pointer-events:none; transition:opacity .2s; }
+  .sig-canvas-wrap.has-sig { border-color:var(--success); background:#F0FDF9; }
+  .sig-canvas-wrap.has-sig .sig-placeholder { opacity:0; }
+  .sig-actions { display:flex; gap:7px; margin-top:5px; flex-shrink:0; }
+  .sig-btn { flex:1; padding:9px; border-radius:11px; font-size:11.5px; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:var(--surface); color:var(--body); font-family:inherit; transition:all .15s; }
+  .sig-btn:hover { border-color:var(--P); color:var(--P); background:#EEF3FE; }
+  .sig-btn.done-btn { background:var(--success); color:#fff; border-color:var(--success); }
+  .sig-btn.done-btn:hover { background:#009469; box-shadow:0 4px 12px rgba(0,179,125,.3); }
+
+  /* ── Signature mode tabs ── */
+  .sig-mode-btn {
+    flex:1; padding:7px 6px; border-radius:9px; font-size:10.5px; font-weight:700;
+    cursor:pointer; border:1.5px solid var(--border); background:var(--bg);
+    color:var(--muted); font-family:inherit; transition:all .18s;
+  }
+  .sig-mode-btn.active { background:var(--P); color:#fff; border-color:var(--P); box-shadow:0 3px 10px var(--P-glow); }
+  .sig-mode-btn:not(.active):hover { border-color:var(--P); color:var(--P); background:#EEF3FE; }
+
+  /* ── Language toggle ── */
+  .lang-toggle { display:flex; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:2px; gap:1px; flex-shrink:0; }
+  .lang-btn { padding:3px 8px; border-radius:16px; font-size:9px; font-weight:800; color:rgba(255,255,255,.45); cursor:pointer; transition:all .2s; border:none; background:transparent; font-family:inherit; letter-spacing:.3px; }
+  .lang-btn.active { background:rgba(255,255,255,.2); color:#fff; }
+
+  /* ── Validation error ── */
+  .field-input.error { border-color:var(--danger) !important; background:#FFF2F1 !important; animation:shakeX .35s ease; }
+  @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  /* ── Auto-save chip ── */
+  .autosave-chip { position:absolute; top:46px; right:14px; z-index:100; background:rgba(0,179,125,.12); border:1px solid rgba(0,179,125,.3); color:var(--success); font-size:9px; font-weight:700; padding:3px 9px; border-radius:20px; opacity:0; transition:opacity .5s; pointer-events:none; }
+  .autosave-chip.show { opacity:1; }
+
+  /* ── B.S. date hint ── */
+  .bs-hint { font-size:9px; font-weight:600; color:rgba(36,97,245,.7); margin-top:3px; letter-spacing:.1px; }
+
+  /* ── Bank card ── */
+  .bank-card { border-radius:18px; padding:15px 17px; background:linear-gradient(135deg,#0f2250,#1a3a6b 50%,#0f2250); color:#fff; position:relative; overflow:hidden; flex-shrink:0; box-shadow:0 10px 28px rgba(10,20,60,.5); }
+  .bank-card::before { content:''; position:absolute; top:-40px; right:-40px; width:130px; height:130px; background:radial-gradient(circle,rgba(96,165,250,.15),transparent 70%); border-radius:50%; }
+  .bank-card::after  { content:''; position:absolute; bottom:-30px; left:-20px; width:100px; height:100px; background:radial-gradient(circle,rgba(167,139,250,.12),transparent 70%); border-radius:50%; }
+  .bc-bank { font-size:10.5px; font-weight:700; color:rgba(255,255,255,.5); margin-bottom:6px; position:relative; z-index:1; }
+  .bc-num  { font-size:13.5px; font-weight:800; letter-spacing:3px; font-family:monospace; position:relative; z-index:1; }
+  .bc-name { font-size:10px; color:rgba(255,255,255,.45); margin-top:6px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; position:relative; z-index:1; }
+  .bc-badge { position:absolute; top:13px; right:15px; background:rgba(0,179,125,.25); border:1px solid rgba(0,179,125,.4); border-radius:20px; padding:3px 9px; font-size:9px; font-weight:800; color:rgba(255,255,255,.9); z-index:1; }
+
+  /* ── SEBON compliance badge ── */
+  .sebon-badge { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#EEF3FE,#EDE9FE); border:1px solid #B3C9FC; border-radius:14px; padding:10px 14px; flex-shrink:0; }
+  .sb-icon { font-size:22px; }
+  .sb-text .sb-title { font-size:11px; font-weight:800; color:var(--P); }
+  .sb-text .sb-sub   { font-size:9.5px; color:var(--muted); font-weight:500; margin-top:2px; }
+
+  /* ── Selfie pulse ring ── */
+  .selfie-pulse { animation: selfieRing 2s ease-in-out infinite; }
+  @keyframes selfieRing { 0%,100%{box-shadow:0 0 0 9999px rgba(0,0,0,.5)} 50%{box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.15)} }
+</style>
+</head>
+<body>
+
+<div class="viewport-scaler" id="scaler">
+<!-- Nav dots -->
+<div class="nav-dots">
+  <div class="nav-dot active" onclick="go(1)" title="Screen 1"></div>
+  <div class="nav-dot" onclick="go(2)" title="Screen 2"></div>
+  <div class="nav-dot" onclick="go(3)" title="Screen 3"></div>
+  <div class="nav-dot" onclick="go(4)" title="Screen 4"></div>
+  <div class="nav-dot" onclick="go(5)" title="Screen 5"></div>
+</div>
+
+<div class="phone">
+  <!-- Toast layer (shared across all screens) -->
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <!-- Support FAB (always on top of all screens) -->
+  <button class="fab-support" id="fab-support" onclick="toggleFabDrawer()" aria-label="Support">
+    💬
+  </button>
+  <div class="fab-drawer" id="fab-drawer">
+    <div class="fab-drawer-header">
+      <strong>Help &amp; Support</strong>
+      <span>Broker 61 Customer Care</span>
+    </div>
+    <a class="fab-drawer-item" onclick="toast('📞 Calling 01-5970061…','info');closeFabDrawer()">
+      <span class="di">📞</span>
+      <div><div>Call Us</div><small>01-5970061 · Mon–Fri 10am–5pm</small></div>
+    </a>
+    <a class="fab-drawer-item" onclick="toast('✉️ Opening email…','info');closeFabDrawer()">
+      <span class="di">✉️</span>
+      <div><div>Email Support</div><small>kyc@broker61.com.np</small></div>
+    </a>
+    <a class="fab-drawer-item" onclick="toast('💬 Live chat coming soon!','info');closeFabDrawer()">
+      <span class="di">💬</span>
+      <div><div>Live Chat</div><small>Avg. reply in 5 minutes</small></div>
+    </a>
+    <a class="fab-drawer-item" onclick="toast('❓ Opening FAQ…','info');closeFabDrawer()">
+      <span class="di">❓</span>
+      <div><div>KYC FAQ</div><small>Common questions answered</small></div>
+    </a>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 1 — Basic Details & Upload
+  ══════════════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════
+       LANDING — Pre-KYC info page
+  ══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-landing">
+    <div class="land-hero">
+      <!-- Status bar -->
+      <div class="land-status">
+        <span>9:41</span><span>●●● ▲ 🔋</span>
+      </div>
+      <!-- Brand row -->
+      <div class="land-brand">
+        <div class="land-logo">61</div>
+        <div>
+          <div class="land-broker-name">Broker 61</div>
+          <div class="land-broker-sub">SEBON Licensed · Member #61 NEPSE</div>
+        </div>
+      </div>
+      <!-- Mini chart decoration -->
+      <div class="land-chart">
+        <div class="chart-line"></div>
+        <div class="chart-dot"></div>
+        <div class="chart-bar" style="height:30%"></div>
+        <div class="chart-bar mid" style="height:48%"></div>
+        <div class="chart-bar" style="height:38%"></div>
+        <div class="chart-bar hi" style="height:72%"></div>
+        <div class="chart-bar mid" style="height:55%"></div>
+        <div class="chart-bar" style="height:42%"></div>
+        <div class="chart-bar hi" style="height:85%"></div>
+        <div class="chart-bar mid" style="height:64%"></div>
+        <div class="chart-bar" style="height:50%"></div>
+        <div class="chart-bar hi" style="height:95%"></div>
+        <div class="chart-bar mid" style="height:78%"></div>
+      </div>
+      <!-- Headline -->
+      <div class="land-headline">
+        <div class="land-h1">Grow your<br/><span>wealth</span> with Us</div>
+        <div class="land-p">Start your digital KYC and open your DMAT &amp; broker account in minutes — 100% paperless.</div>
+      </div>
+    </div>
+
+    <!-- Bottom card -->
+    <div class="land-card">
+      <div class="land-doc-block">
+        <div class="land-card-title">📋 Prepare these documents before starting <span style="color:#DC2626;font-size:15px;line-height:1">*</span></div>
+        <div class="land-doc-list">
+        <div class="land-doc-item required">
+          <div class="land-doc-icon blue">🪪</div>
+          <div>
+            <div class="land-doc-label">Citizenship Card</div>
+            <div class="land-doc-hint">Front &amp; back side · OCR auto-extracts your details</div>
+          </div>
+          <div class="land-doc-badge req">Required</div>
+        </div>
+        <div class="land-doc-item required">
+          <div class="land-doc-icon green">🆔</div>
+          <div>
+            <div class="land-doc-label">National ID Card</div>
+            <div class="land-doc-hint">For NID number verification</div>
+          </div>
+          <div class="land-doc-badge req">Required</div>
+        </div>
+        <div class="land-doc-item required">
+          <div class="land-doc-icon purple">🏦</div>
+          <div>
+            <div class="land-doc-label">Bank Account</div>
+            <div class="land-doc-hint">Account details required · QR code for quick linking (optional)</div>
+          </div>
+          <div class="land-doc-badge req">Required</div>
+        </div>
+        <div class="land-doc-item">
+          <div class="land-doc-icon amber">📄</div>
+          <div>
+            <div class="land-doc-label">PAN Card</div>
+            <div class="land-doc-hint">Needed if annual transaction &gt; Rs 5 lakh</div>
+          </div>
+          <div class="land-doc-badge opt">Optional</div>
+        </div>
+        </div><!-- /land-doc-list -->
+      </div><!-- /land-doc-block -->
+
+      <!-- Time estimate -->
+      <div class="land-time-row">
+        <span style="font-size:18px">⏱️</span>
+        <span>Complete in <strong style="color:var(--P)">under 5 minutes</strong> — no branch visit, no paperwork, no waiting in line</span>
+      </div>
+
+      <!-- CTA -->
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px">
+        <div class="land-cta-wrap">
+          <button class="land-cta" onclick="go(1)">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+              <span style="font-size:15px;font-weight:900;letter-spacing:.1px">🎉 Open Free DMAT &amp; Broker A/C <i class="cta-arrow">→</i></span>
+              <span style="font-size:10px;font-weight:600;opacity:.82;letter-spacing:.3px">Zero charges · 100% paperless · Takes 5 min</span>
+            </div>
+          </button>
+        </div>
+        <button onclick="window.open('quickkyc.html','_blank')" style="width:100%;background:none;border:1.5px solid #CBD5E1;border-radius:13px;padding:10px;font-size:12px;font-weight:700;color:#64748B;cursor:pointer;font-family:inherit;letter-spacing:.1px">⚡ Quick KYC</button>
+        <div style="text-align:center;font-size:9.5px;color:var(--muted);font-weight:600;">
+          🔒 Your data is encrypted &amp; secured · <strong style="color:var(--P)">ISO 27001</strong> compliant
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 1 — Basic Details & Upload
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-1">
+    <!-- OCR scanning overlay -->
+    <div class="ocr-overlay" id="ocr-overlay">
+      <div id="ocr-scanning" style="display:flex;flex-direction:column;align-items:center;gap:18px">
+        <div style="font-size:14px;font-weight:800;color:#fff;letter-spacing:-.2px">Scanning Citizenship Card</div>
+        <div class="ocr-frame">
+          <div class="ocr-scan-line"></div>
+          <div class="ocr-corner tl"></div><div class="ocr-corner tr"></div>
+          <div class="ocr-corner bl"></div><div class="ocr-corner br"></div>
+          <div style="font-size:64px;opacity:.18;user-select:none">🪪</div>
+        </div>
+        <div class="ocr-dots"><div class="ocr-dot"></div><div class="ocr-dot"></div><div class="ocr-dot"></div></div>
+        <div style="font-size:11px;color:rgba(255,255,255,.45);font-weight:500">Extracting fields via OCR…</div>
+      </div>
+      <div id="ocr-result-view" class="ocr-result">
+        <div class="ocr-checkmark">✓</div>
+        <div style="font-size:15px;font-weight:800;color:#fff">OCR Complete!</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);font-weight:500">14 fields extracted successfully</div>
+      </div>
+    </div>
+
+    <div class="autosave-chip" id="autosave-1">✓ Saved</div>
+    <div class="status-bar"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn">✕</button>
+      <div class="title-block">
+        <div class="screen-title">Start KYC</div>
+        <div class="screen-sub">Broker 61 — Individual Onboarding</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="en" onclick="toggleLang('en')">EN</button>
+        <button class="lang-btn" data-lang="ne" onclick="toggleLang('ne')">नेपाली</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="step-strip" data-screen="1"></div>
+      <div class="progress-bar"><div class="progress-fill" id="bar-1" style="width:0%"></div></div>
+      <div class="progress-pct" id="pct-1">0% complete</div>
+    </div>
+
+    <div class="screen-body">
+
+
+      <!-- Upload citizenship -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:11px;font-weight:800;color:var(--ink);letter-spacing:.2px">🪪 Citizenship Card</div>
+          <div style="font-size:9.5px;color:var(--muted);font-weight:600">Both sides required</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <!-- Front -->
+          <div class="upload-area" id="upload-area" style="flex:1;height:148px;gap:6px" onclick="if(!this.classList.contains('done'))startOCR()">
+            <div class="upload-icon" id="up-icon" style="font-size:26px">🪪</div>
+            <div class="upload-title" id="up-title" style="font-size:12px">Front Side</div>
+            <div class="upload-hint" id="up-hint" style="font-size:9.5px;text-align:center">OCR extracts your<br/>details automatically</div>
+            <div class="upload-actions" style="margin-top:2px">
+              <button class="upload-btn cam" onclick="event.stopPropagation();startOCR()">📷</button>
+              <button class="upload-btn gal" onclick="event.stopPropagation();startOCR()">📁</button>
+            </div>
+          </div>
+          <!-- Back -->
+          <div class="upload-area" id="upload-area-back" style="flex:1;height:148px;gap:6px" onclick="if(!this.classList.contains('done'))startOCRBack()">
+            <div style="font-size:26px">🪪</div>
+            <div class="upload-title" style="font-size:12px">Back Side</div>
+            <div class="upload-hint" style="font-size:9.5px;text-align:center">Additional details<br/>&amp; address info</div>
+            <div class="upload-actions" style="margin-top:2px">
+              <button class="upload-btn cam" onclick="event.stopPropagation();startOCRBack()">📷</button>
+              <button class="upload-btn gal" onclick="event.stopPropagation();startOCRBack()">📁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="card">
+        <div class="card-label">Contact Details</div>
+        <div class="field-row">
+          <div class="field-group" style="flex: 0 0 84px">
+            <div class="field-label">Code</div>
+            <select class="field-input" style="padding:10px 6px;padding-right:24px">
+              <option>🇳🇵 +977</option><option>🇮🇳 +91</option><option>🇺🇸 +1</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Mobile Number *</div>
+            <input class="field-input prefilled" value="9813456789" type="tel" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="field-label">Email Address *</div>
+          <input class="field-input" style="margin-top:4px" placeholder="name@domain.com" />
+        </div>
+      </div>
+
+
+    </div>
+
+    <div class="screen-footer">
+      <button class="btn-primary" onclick="if(validateScreen(1))go('selfie-a')">Continue →</button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SELFIE A — Pre-info
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-selfie-a">
+    <div class="status-bar"><span>9:42</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn" onclick="go(1)">←</button>
+      <div class="title-block">
+        <div class="screen-title">Photo Verification</div>
+        <div class="screen-sub">Identity check</div>
+      </div>
+    </div>
+
+    <div class="screen-body" style="gap:14px;justify-content:center">
+
+      <div style="text-align:center">
+        <div style="font-size:22px;font-weight:900;color:var(--navy);margin-bottom:6px">Verify your identity</div>
+        <div style="font-size:12px;color:var(--muted)">Please take a selfie to verify your documents.</div>
+      </div>
+
+      <!-- Do / Don't examples -->
+      <div style="display:flex;justify-content:center;gap:20px">
+        <div style="text-align:center">
+          <div style="width:72px;height:72px;border-radius:50%;background:#e2e8f0;margin:0 auto;overflow:hidden;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:32px">😊</div>
+          <div style="width:20px;height:20px;background:var(--green);border-radius:50%;margin:-10px auto 0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1">
+            <span style="color:#fff;font-size:11px;font-weight:900">✓</span>
+          </div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:72px;height:72px;border-radius:50%;background:#e2e8f0;margin:0 auto;overflow:hidden;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:32px">🧢</div>
+          <div style="width:20px;height:20px;background:var(--red);border-radius:50%;margin:-10px auto 0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1">
+            <span style="color:#fff;font-size:11px;font-weight:900">✕</span>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted)">Make sure your face is fully visible.</div>
+
+      <!-- Why section -->
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:13px 15px;box-shadow:var(--card-sh)">
+        <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:7px;letter-spacing:-.1px">Why are we asking this?</div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="width:28px;height:28px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">🔒</div>
+          <span style="font-size:11px;color:var(--muted);line-height:1.6;font-weight:500;padding-top:5px">To confirm it's really you and keep your account secure.</span>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
+          💡 Good lighting<br/><span style="color:var(--muted);font-weight:400">on your face</span>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
+          🚫 No sunglasses<br/><span style="color:var(--muted);font-weight:400">or face cover</span>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
+          📱 Hold at eye level<br/><span style="color:var(--muted);font-weight:400">face camera</span>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
+          🤳 Look directly<br/><span style="color:var(--muted);font-weight:400">at camera</span>
+        </div>
+      </div>
+
+      <!-- Privacy note -->
+      <div style="display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px 13px;box-shadow:var(--input-sh)">
+        <div style="width:28px;height:28px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">🔐</div>
+        <span style="font-size:10px;color:var(--muted);font-weight:500;line-height:1.5">Your selfie is encrypted and used only for identity verification.</span>
+      </div>
+
+    </div>
+
+    <div class="screen-footer">
+      <button class="btn-primary" onclick="go('selfie-b')" style="background:linear-gradient(135deg,#DC2626,#991B1B);box-shadow:0 8px 22px rgba(220,38,38,.38)">
+        Proceed to Verification
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SELFIE B — Camera view
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-selfie-b" style="background:#1a1a1a">
+    <div class="status-bar" style="background:#1a1a1a;color:#fff"><span>9:42</span><span>●●● ▲ 🔋</span></div>
+
+    <!-- Top bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px;background:#1a1a1a;flex-shrink:0">
+      <button onclick="go('selfie-a')" style="background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer">←</button>
+      <button style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:5px">
+        🎧 Support
+      </button>
+    </div>
+
+    <!-- Title + countdown -->
+    <div style="text-align:center;color:#fff;flex-shrink:0;padding:0 20px 12px">
+      <div style="font-size:17px;font-weight:800">Take a selfie</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:3px" id="selfie-status-txt">Position your face in the frame</div>
+    </div>
+
+    <!-- Camera area -->
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#2a2a2a;min-height:0">
+      <!-- Simulated camera bg -->
+      <div style="position:absolute;inset:0;background:linear-gradient(160deg,#3a3530,#2a2520);display:flex;align-items:center;justify-content:center;font-size:80px;opacity:.3">🏠</div>
+
+      <!-- Oval guide -->
+      <div id="selfie-oval" class="selfie-pulse" style="
+        width:200px;height:260px; border-radius:50%;
+        border:3px solid rgba(255,255,255,.7);
+        position:relative;z-index:2;
+        display:flex;align-items:center;justify-content:center;
+        transition:border-color .5s,box-shadow .5s;
+        box-shadow:0 0 0 9999px rgba(0,0,0,.5)
+      ">
+        <div style="font-size:56px;opacity:.4" id="selfie-face-hint">😶</div>
+
+        <!-- Countdown ring SVG overlay -->
+        <svg id="countdown-ring" viewBox="0 0 220 280" style="position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);pointer-events:none;transform:rotate(-90deg)">
+          <ellipse id="countdown-track" cx="110" cy="140" rx="107" ry="137" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3"/>
+          <ellipse id="countdown-fill"  cx="110" cy="140" rx="107" ry="137" fill="none" stroke="#60A5FA"  stroke-width="3" stroke-linecap="round"
+            style="stroke-dasharray:769;stroke-dashoffset:769;transition:stroke-dashoffset .9s linear"/>
+        </svg>
+      </div>
+
+      <!-- Countdown number badge -->
+      <div id="countdown-num" style="
+        position:absolute;bottom:14px;
+        background:rgba(0,0,0,.55);color:#fff;
+        font-size:13px;font-weight:800;
+        padding:5px 16px;border-radius:20px;
+        letter-spacing:.5px;backdrop-filter:blur(8px);
+        display:none;z-index:3;
+      "></div>
+    </div>
+
+    <!-- Bottom controls -->
+    <div style="padding:18px 20px 24px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;gap:24px;flex-shrink:0">
+      <div style="width:36px"></div>
+      <div id="capture-btn" onclick="captureSelfie()" style="
+        width:62px;height:62px;border-radius:50%;
+        background:#fff;border:4px solid rgba(255,255,255,.4);
+        cursor:pointer;display:flex;align-items:center;justify-content:center;
+        box-shadow:0 0 0 3px #1a1a1a,0 0 0 6px #fff;
+        font-size:22px;transition:opacity .2s;
+      ">📷</div>
+      <div onclick="alert('Flash toggled')" style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px">⚡</div>
+    </div>
+
+    <div style="text-align:center;padding-bottom:14px;font-size:10px;color:rgba(255,255,255,.3);flex-shrink:0">
+      Powered by <strong style="color:rgba(255,255,255,.5)">Broker61</strong>
+    </div>
+  </div>
+
+
+
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 2 — OCR Review + Primary Info
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-2">
+    <div class="autosave-chip" id="autosave-2">✓ Saved</div>
+    <div class="status-bar"><span>9:43</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn" onclick="go(1)">←</button>
+      <div class="title-block">
+        <div class="screen-title">Verify Identity</div>
+        <div class="screen-sub">Confirm OCR data — tap any field to edit</div>
+      </div>
+      <div class="step-chip">2 / 5</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="step-strip" data-screen="2"></div>
+      <div class="progress-bar"><div class="progress-fill" id="bar-2" style="width:0%"></div></div>
+      <div class="progress-pct" id="pct-2">0% complete</div>
+    </div>
+
+    <div class="screen-body" style="gap:7px">
+
+      <div class="pill good">✅ Citizenship scanned — confirm or edit below</div>
+
+      <!-- Personal -->
+      <div class="card" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">
+        <div class="card-label">Personal Information</div>
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden">
+
+          <div class="field-group">
+            <div class="field-label">Full Name *</div>
+            <input class="field-input ocr-fill" value="Ram Bahadur Shrestha" />
+          </div>
+          <div class="field-group">
+            <div class="field-label">Father's Name *</div>
+            <input class="field-input ocr-fill" value="Hari Prasad Shrestha" />
+          </div>
+          <div class="field-group">
+            <div class="field-label">Mother's Name *</div>
+            <input class="field-input" placeholder="Mother's name" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Date of Birth *</div>
+              <div class="date-wrap">
+                <input class="field-input ocr-fill" type="date" value="1995-08-15" oninput="updateBs(this,'bs-dob')" />
+                <span class="cal-icon">📅</span>
+              </div>
+              <div class="bs-hint" id="bs-dob">≈ 2052 Bhadra 30 B.S.</div>
+            </div>
+            <div class="field-group" style="flex:0 0 90px">
+              <div class="field-label">Gender *</div>
+              <select class="field-input ocr-fill">
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">Citizenship No *</div>
+            <input class="field-input ocr-fill" value="34-01-76-12345" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Issued District *</div>
+              <select class="field-input ocr-fill">
+                <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
+                <option>Pokhara</option><option>Chitwan</option><option>Butwal</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Issued Date *</div>
+              <div class="date-wrap">
+                <input class="field-input ocr-fill" type="date" value="2018-03-20" oninput="updateBs(this,'bs-issued')" />
+                <span class="cal-icon">📅</span>
+              </div>
+              <div class="bs-hint" id="bs-issued">≈ 2074 Chaitra 7 B.S.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Permanent Address — Country hidden (always Nepal) -->
+      <div class="card">
+        <div class="card-label">Permanent Address</div>
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Province *</div>
+            <select class="field-input ocr-fill">
+              <option>Bagmati</option><option>Gandaki</option><option>Lumbini</option>
+              <option>Karnali</option><option>Sudurpashchim</option><option>Madhesh</option><option>Koshi</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">District *</div>
+            <select class="field-input ocr-fill">
+              <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:6px">
+          <div class="field-group">
+            <div class="field-label">VDC / Municipality *</div>
+            <select class="field-input ocr-fill">
+              <option>Kathmandu Metropolitan</option><option>Lalitpur Metropolitan</option>
+              <option>Bhaktapur Municipality</option><option>Kirtipur Municipality</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex:0 0 80px">
+            <div class="field-label">Ward No *</div>
+            <input class="field-input ocr-fill" value="12" type="number" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pill">🔵 Blue = OCR auto-filled. Tap to edit.</div>
+
+    </div>
+
+    <div class="screen-footer">
+      <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+        <button class="btn-primary" onclick="if(validateScreen(2))go(3)">Confirm & Continue →</button>
+        <button class="btn-secondary" onclick="go(1)">Re-scan Citizenship</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 3 — Address & Documents
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-3">
+    <div class="autosave-chip" id="autosave-3">✓ Saved</div>
+    <div class="status-bar"><span>9:46</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn" onclick="go(2)">←</button>
+      <div class="title-block">
+        <div class="screen-title">Address & Documents</div>
+        <div class="screen-sub">Current address · NID · Signature</div>
+      </div>
+      <div class="step-chip">3 / 5</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="step-strip" data-screen="3"></div>
+      <div class="progress-bar"><div class="progress-fill" id="bar-3" style="width:0%"></div></div>
+      <div class="progress-pct" id="pct-3">0% complete</div>
+    </div>
+
+    <div class="screen-body">
+
+      <!-- Current address card -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div>
+            <div class="card-label" style="margin-bottom:0">Current Address</div>
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">Same as permanent address</div>
+          </div>
+          <div class="toggle on" id="same-addr-toggle" onclick="toggleCurrentAddr()"></div>
+        </div>
+
+        <div class="collapsible" id="current-addr-fields">
+          <!-- Country hidden — default Nepal; kept for JS toggle logic -->
+          <select id="addr-country" onchange="toggleOutsideNepal()" style="display:none">
+            <option value="np">Nepal</option><option value="other">Other</option>
+          </select>
+
+          <!-- Inside Nepal -->
+          <div id="inside-nepal-fields" style="display:flex;flex-direction:column;gap:8px">
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">Province *</div>
+                <select class="field-input" id="inside-province">
+                  <option>Bagmati</option><option>Gandaki</option><option>Lumbini</option>
+                  <option>Koshi</option><option>Madhesh</option><option>Karnali</option><option>Sudurpashchim</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <div class="field-label">District *</div>
+                <select class="field-input"><option>Kathmandu</option><option>Lalitpur</option><option>Pokhara</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">VDC / Municipality *</div>
+                <select class="field-input">
+                  <option>Kathmandu Metropolitan</option><option>Lalitpur Metropolitan</option>
+                  <option>Bhaktapur Municipality</option><option>Kirtipur Municipality</option>
+                </select>
+              </div>
+              <div class="field-group" style="flex:0 0 80px">
+                <div class="field-label">Ward No *</div>
+                <input class="field-input" type="number" placeholder="1–35" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Outside Nepal -->
+          <div id="outside-nepal-fields" style="display:none;flex-direction:column;gap:8px">
+            <div class="field-row">
+              <div class="field-group">
+                <div class="field-label">City *</div>
+                <input class="field-input" placeholder="City name" />
+              </div>
+              <div class="field-group">
+                <div class="field-label">ZIP / Postal *</div>
+                <input class="field-input" placeholder="Postal code" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Street Address *</div>
+              <input class="field-input" placeholder="House / street address" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NID Number -->
+      <div class="card">
+        <div class="card-label">NID & Documents</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">National ID (NID) Number *</div>
+          <input class="field-input" id="nid-number" style="margin-top:4px" placeholder="National ID as issued" />
+        </div>
+        <div class="upload-area" id="nid-doc" style="height:90px;padding:10px" onclick="uploadNID(this)">
+          <div style="font-size:22px" id="nid-doc-icon">🪪</div>
+          <div class="upload-title" id="nid-doc-label">Upload National ID Card</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:1px" id="nid-doc-hint">NID number will be auto-filled via OCR</div>
+          <div class="upload-actions" id="nid-upload-actions" style="margin-top:5px">
+            <button class="upload-btn cam">📷 Camera</button>
+            <button class="upload-btn gal">📁 Gallery</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature -->
+      <div class="card" style="padding:12px">
+        <div class="card-label">Signature *</div>
+
+        <!-- Mode tabs -->
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button class="sig-mode-btn active" id="sig-tab-draw"   onclick="setSigMode('draw')">✏️ Draw</button>
+          <button class="sig-mode-btn"        id="sig-tab-camera" onclick="setSigMode('camera')">📷 Camera</button>
+          <button class="sig-mode-btn"        id="sig-tab-upload" onclick="setSigMode('upload')">📁 Upload</button>
+        </div>
+
+        <!-- Draw panel -->
+        <div id="sig-panel-draw">
+          <div class="sig-canvas-wrap" id="sig-canvas-wrap">
+            <canvas id="sig-canvas" style="width:100%;height:82px"></canvas>
+            <div class="sig-placeholder">✏️ &nbsp;Sign here using your finger or mouse</div>
+          </div>
+          <div class="sig-actions" style="margin-top:6px">
+            <button class="sig-btn" onclick="clearSig()">✕ Clear</button>
+            <button class="sig-btn done-btn" onclick="saveSig()">Save ✓</button>
+          </div>
+        </div>
+
+        <!-- Camera panel -->
+        <div id="sig-panel-camera" style="display:none">
+          <div id="sig-camera-area" onclick="captureSigPhoto('camera')" style="
+            border:2px dashed #C8D7EC;border-radius:14px;background:#f8fafc;
+            height:100px;display:flex;flex-direction:column;align-items:center;
+            justify-content:center;gap:6px;cursor:pointer;transition:all .2s;
+          ">
+            <div style="font-size:28px" id="sig-cam-icon">📷</div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink)" id="sig-cam-title">Open Camera</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:500">Take a photo of your handwritten signature</div>
+          </div>
+        </div>
+
+        <!-- Upload panel -->
+        <div id="sig-panel-upload" style="display:none">
+          <div id="sig-upload-area" onclick="captureSigPhoto('upload')" style="
+            border:2px dashed #C8D7EC;border-radius:14px;background:#f8fafc;
+            height:100px;display:flex;flex-direction:column;align-items:center;
+            justify-content:center;gap:6px;cursor:pointer;transition:all .2s;
+          ">
+            <div style="font-size:28px" id="sig-upl-icon">📁</div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink)" id="sig-upl-title">Choose from Gallery</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:500">JPG / PNG — max 2 MB</div>
+          </div>
+        </div>
+
+      </div>
+      <!-- Hidden element for progress tracking -->
+      <div id="sig-pad" style="display:none"></div>
+
+    </div>
+
+    <div class="screen-footer">
+      <button class="btn-primary" onclick="if(validateScreen(3))go(4)">Save & Continue →</button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 4 — Full Profile (tabbed)
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-4">
+    <div class="autosave-chip" id="autosave-4">✓ Saved</div>
+    <div class="status-bar"><span>9:49</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn" onclick="go(3)">←</button>
+      <div class="title-block">
+        <div class="screen-title">Full Profile</div>
+        <div class="screen-sub">Family · Occupation · Bank</div>
+      </div>
+      <div class="step-chip">4 / 5</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="step-strip" data-screen="4"></div>
+      <div class="progress-bar"><div class="progress-fill" id="bar-4" style="width:0%"></div></div>
+      <div class="progress-pct" id="pct-4">0% complete</div>
+    </div>
+
+    <div class="screen-body">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('family')"><span class="tab-icon">👨‍👩‍👦</span>Family</button>
+        <button class="tab-btn" onclick="switchTab('occupation')"><span class="tab-icon">💼</span>Occupation</button>
+        <button class="tab-btn" onclick="switchTab('bank')"><span class="tab-icon">🏦</span>Bank</button>
+      </div>
+
+      <!-- ── FAMILY ── -->
+      <div class="tab-pane active" id="tab-family">
+
+        <!-- Grandfather full row -->
+        <div class="field-group">
+          <div class="field-label">Grandfather's Name *</div>
+          <input class="field-input" placeholder="Full name" />
+        </div>
+
+        <!-- Secondary No + Married status in one row -->
+        <div class="field-row" style="align-items:flex-end;gap:8px">
+          <div class="field-group">
+            <div class="field-label">Secondary No.</div>
+            <input class="field-input" placeholder="98XXXXXXXX" />
+          </div>
+          <div style="flex:0 0 auto;background:var(--white);border:1px solid var(--border);border-radius:11px;padding:7px 12px;display:flex;align-items:center;gap:10px;white-space:nowrap">
+            <div>
+              <div class="toggle-lbl" style="font-size:11px">Married</div>
+              <div style="font-size:9px;color:var(--muted)" id="marital-sub">Single</div>
+            </div>
+            <div class="toggle" id="marital-toggle" onclick="setMarital(this)"></div>
+            <input type="hidden" id="marital" value="single" />
+          </div>
+        </div>
+
+        <!-- Family member fields — show when Married ON -->
+        <div id="spouse-wrap" style="display:none;flex-direction:column;gap:0">
+
+          <!-- Section header -->
+          <div class="spouse-header">
+            <div class="spouse-header-icon">💑</div>
+            <div>
+              <div class="spouse-header-title">Spouse &amp; Family Details</div>
+              <div class="spouse-header-sub">Required for KYC compliance</div>
+            </div>
+          </div>
+
+          <div class="spouse-body">
+
+            <!-- Step 1: Upload citizenship first -->
+            <div class="upload-area" id="spouse-cit-upload" style="height:90px;padding:10px" onclick="markSpouseCit(this)">
+              <div style="font-size:22px">🪪</div>
+              <div class="upload-title" style="font-size:12px">Upload Spouse's Citizenship</div>
+              <div style="font-size:10px;color:var(--muted);margin-top:2px">Name &amp; family details will be auto-filled</div>
+              <div class="upload-actions" style="margin-top:6px">
+                <button class="upload-btn cam">📷 Camera</button>
+                <button class="upload-btn gal">📁 Gallery</button>
+              </div>
+            </div>
+
+            <!-- OCR scanning state -->
+            <div id="spouse-ocr-scanning" style="display:none;align-items:center;gap:10px;background:#F0F4FF;border:1px solid #C7D7FD;border-radius:12px;padding:12px 14px">
+              <div style="font-size:22px;animation:spin 1s linear infinite">⚙️</div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--P)">Reading citizenship…</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px">Extracting name &amp; family details via OCR</div>
+              </div>
+            </div>
+
+            <!-- Combined card — always visible -->
+            <div class="spouse-inlaw-card" id="spouse-ocr-fields" style="gap:10px">
+              <div class="field-group" style="margin:0">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <div class="field-label" style="margin:0;color:var(--P);font-weight:800">💍 Spouse's Full Name <span style="color:var(--danger)">*</span></div>
+                  <span id="spouse-ocr-badge" style="display:none;font-size:9px;background:#DCFCE7;color:#166534;font-weight:700;padding:2px 8px;border-radius:20px">OCR ✓</span>
+                </div>
+                <input class="field-input" id="spouse-name" placeholder="Enter spouse's full name" />
+              </div>
+
+              <div style="height:1px;background:#FDE8C8;margin:0 -1px"></div>
+
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                  <div class="spouse-inlaw-label" style="padding:0;border:none;margin:0">🏠 In-Laws <span style="font-weight:500;text-transform:none;letter-spacing:0">(optional)</span></div>
+                  <span id="inlaw-ocr-badge" style="display:none;font-size:9px;background:#FEF9C3;color:#854D0E;font-weight:700;padding:2px 8px;border-radius:20px">OCR ✓</span>
+                </div>
+                <div class="spouse-grid">
+                  <div class="field-group" style="margin:0">
+                    <div class="field-label">Father-in-Law</div>
+                    <input class="field-input" id="father-inlaw" placeholder="Full name" />
+                  </div>
+                  <div class="field-group" style="margin:0">
+                    <div class="field-label">Mother-in-Law</div>
+                    <input class="field-input" id="mother-inlaw" placeholder="Full name" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="toggle-row" id="nominee-toggle-row" style="cursor:pointer">
+          <div style="flex:1" onclick="handleNomineeRowClick()">
+            <div class="toggle-lbl">Add Nominee</div>
+            <div class="toggle-sub" id="nominee-row-sub">Designate a beneficiary</div>
+          </div>
+          <div class="toggle" id="nominee-toggle" onclick="handleNomineeToggleClick()"></div>
+        </div>
+
+        <!-- Nominee details — shown when toggle ON -->
+        <!-- Nominee saved summary (shown after sheet is saved) -->
+        <div class="nom-summary" id="nom-summary">
+          <div class="nom-summary-icon">🧑‍🤝‍🧑</div>
+          <div style="flex:1">
+            <div class="nom-summary-name" id="nom-summary-name">—</div>
+            <div class="nom-summary-rel" id="nom-summary-rel">Nominee</div>
+          </div>
+          <button class="nom-summary-edit" onclick="openNomSheet()">Edit</button>
+          <button class="nom-summary-edit" onclick="removeNominee()" style="background:rgba(240,72,62,.1);color:var(--danger);margin-left:4px">✕</button>
+        </div>
+
+      </div>
+
+      <!-- ── OCCUPATION ── -->
+      <div class="tab-pane" id="tab-occupation">
+
+        <!-- Section header -->
+        <div style="border-radius:16px;overflow:hidden;border:1.5px solid #C7D7FD;background:#F8FAFF;animation:spouseSlideIn .32s ease both">
+          <div style="background:linear-gradient(115deg,#1952E8,#2461F5 55%,#7C3AED);padding:11px 14px;display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">💼</div>
+            <div>
+              <div style="font-size:12.5px;font-weight:800;color:#fff">Occupation Details</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.6);font-weight:500;margin-top:1px">Employment &amp; income information</div>
+            </div>
+          </div>
+
+          <div style="padding:12px;display:flex;flex-direction:column;gap:10px">
+
+            <!-- Occupation | Business Type — 2 col -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="field-group" style="margin:0">
+                <div class="field-label">Occupation *</div>
+                <select class="field-input" id="occ" onchange="toggleOccFields()">
+                  <option value="">— Select —</option>
+                  <option value="active">Govt. Services</option>
+                  <option value="active">Private Services</option>
+                  <option value="active">Business</option>
+                  <option value="active">Farmer</option>
+                  <option value="active">Student</option>
+                  <option value="inactive">Housewife</option>
+                  <option value="inactive">Retired</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin:0">
+                <div class="field-label">Business Type *</div>
+                <select class="field-input">
+                  <option value="">— Select —</option>
+                  <option>Manufacturing</option>
+                  <option>Service Oriented</option>
+                  <option>Others</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Combined Employer + Income card -->
+            <div id="emp-fields" style="display:flex;flex-direction:column;gap:9px;background:#fff;border-radius:12px;padding:11px 12px;border:1px solid var(--border)">
+
+              <!-- Organization full row -->
+              <div class="field-group" style="margin:0">
+                <div class="field-label">Organization *</div>
+                <input class="field-input" placeholder="Employer / company name" />
+              </div>
+
+              <!-- Designation | Source of Income — 2 col -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div class="field-group" style="margin:0">
+                  <div class="field-label">Designation *</div>
+                  <select class="field-input">
+                    <option value="">— Select —</option>
+                    <option>Director / Owner</option><option>Manager</option>
+                    <option>Senior Officer</option><option>Officer</option>
+                    <option>Assistant</option><option>Analyst</option>
+                    <option>Engineer</option><option>Accountant</option>
+                    <option>Teacher / Lecturer</option><option>Doctor</option>
+                    <option>Lawyer</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="field-group" style="margin:0">
+                  <div class="field-label">Source of Income *</div>
+                  <select class="field-input">
+                    <option value="">— Select —</option>
+                    <option>Salary</option><option>Business</option>
+                    <option>Remittance</option><option>Investment</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Organization Address full row -->
+              <div class="field-group" style="margin:0">
+                <div class="field-label">Organization Address *</div>
+                <input class="field-input" placeholder="Office address" />
+              </div>
+
+              <!-- Annual Transaction full row -->
+              <div class="field-group" style="margin:0">
+                <div class="field-label">Annual Transaction *</div>
+                <select class="field-input" id="txn-select" onchange="togglePAN()">
+                  <option value="low">Up to 5 Lakh</option>
+                  <option value="high">5 – 25 Lakh</option>
+                  <option value="high">25 Lakh – 1 Cr</option>
+                  <option value="high">Above 1 Cr</option>
+                </select>
+              </div>
+
+              <!-- PAN warning — always visible, single row -->
+              <div style="display:flex;align-items:center;gap:8px;background:#FEF9C3;border:1px solid #FDE68A;border-radius:11px;padding:9px 12px;cursor:pointer" onclick="openPanSheet()">
+                <span style="font-size:15px;flex-shrink:0">⚠️</span>
+                <div style="font-size:10.5px;font-weight:700;color:#854D0E;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">PAN required for txn above 5 Lakh — tap to add</div>
+                <span style="font-size:13px;color:#A16207;flex-shrink:0">›</span>
+              </div>
+              <!-- PAN saved summary — shown after saving -->
+              <div id="pan-section" style="display:none;flex-direction:column;gap:8px">
+                <div class="nom-summary" id="pan-summary" style="border-color:#FDE68A;background:#FFFBEB">
+                  <div class="nom-summary-icon">📄</div>
+                  <div style="flex:1">
+                    <div class="nom-summary-name" id="pan-summary-num" style="color:#854D0E">—</div>
+                    <div class="nom-summary-rel" style="color:#A16207">PAN Card · Uploaded</div>
+                  </div>
+                  <button class="nom-summary-edit" onclick="openPanSheet()" style="background:rgba(133,77,14,.1);color:#854D0E">Edit</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="toggle-row" style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:11px 13px;margin:0;cursor:pointer" id="inv-toggle-row" onclick="handleInvRowClick()">
+          <div style="flex:1">
+            <div class="toggle-lbl">Investment Co. Involvement</div>
+            <div class="toggle-sub" id="inv-row-sub">Director / board member role</div>
+          </div>
+          <div class="toggle" id="inv-toggle" onclick="event.stopPropagation();handleInvToggleClick()"></div>
+        </div>
+
+        <!-- Investment co. saved summary -->
+        <div class="nom-summary" id="inv-summary" style="border-color:#A5F3FC;background:#ECFEFF">
+          <div class="nom-summary-icon">🏢</div>
+          <div style="flex:1">
+            <div class="nom-summary-name" id="inv-summary-name" style="color:#0E7490">—</div>
+            <div class="nom-summary-rel" id="inv-summary-role" style="color:#0891B2">Role</div>
+          </div>
+          <button class="nom-summary-edit" onclick="openInvSheet()" style="background:rgba(8,145,178,.12);color:#0891B2">Edit</button>
+          <button class="nom-summary-edit" onclick="removeInv()" style="background:rgba(240,72,62,.1);color:var(--danger);margin-left:4px">✕</button>
+        </div>
+      </div>
+
+      <!-- ── BANK ── -->
+      <div class="tab-pane" id="tab-bank">
+        <div class="pill">📷 Scan your bank QR — details auto-fill</div>
+
+        <div class="qr-box" onclick="markQRScanned()">
+          <div class="qr-c tl"></div><div class="qr-c tr"></div>
+          <div class="qr-c bl"></div><div class="qr-c br"></div>
+          <div class="qr-line"></div>
+          <div style="font-size:28px">📱</div>
+          <div class="qr-txt" id="qr-txt">Tap to open camera scanner</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <div class="field-label">Bank Name *</div>
+            <select class="field-input" id="bank-name" onchange="updateProgress(4)">
+              <option value="">— Select Bank —</option>
+              <option>Agriculture Development Bank</option>
+              <option>Citizens Bank International</option>
+              <option>Civil Bank</option>
+              <option>Everest Bank</option>
+              <option>Global IME Bank</option>
+              <option>Himalayan Bank</option>
+              <option>Kumari Bank</option>
+              <option>Laxmi Sunrise Bank</option>
+              <option>Machhapuchchhre Bank</option>
+              <option>Mega Bank Nepal</option>
+              <option>Nepal Bank Limited</option>
+              <option>Nepal Investment Mega Bank</option>
+              <option>Nepal SBI Bank</option>
+              <option>NIC Asia Bank</option>
+              <option>NMB Bank</option>
+              <option>Prabhu Bank</option>
+              <option>Prime Commercial Bank</option>
+              <option>Rastriya Banijya Bank</option>
+              <option>Sanima Bank</option>
+              <option>Siddhartha Bank</option>
+              <option>Standard Chartered Bank Nepal</option>
+              <option>Sunrise Bank</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Account No</div>
+            <input class="field-input readonly" id="acc-no" value="Tap QR to fill" readonly />
+          </div>
+        </div>
+
+        <!-- Bank card — revealed after QR scan -->
+        <div id="bank-card-display" style="display:none">
+          <div class="bank-card">
+            <div class="bc-badge">Verified ✓</div>
+            <div class="bc-bank">NIC Asia Bank Limited</div>
+            <div class="bc-num">2203 0100 1234 5600</div>
+            <div class="bc-name">Ram Bahadur Shrestha</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /screen-body -->
+
+    <div class="screen-footer">
+      <button class="btn-primary" onclick="go(5)">Continue to Declaration →</button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SCREEN 5 — Declaration & Submit
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-5">
+    <div class="autosave-chip" id="autosave-5">✓ Saved</div>
+    <div class="status-bar"><span>9:52</span><span>●●● ▲ 🔋</span></div>
+    <div class="app-bar">
+      <button class="back-btn" onclick="go(4)">←</button>
+      <div class="title-block">
+        <div class="screen-title">Self Declaration</div>
+        <div class="screen-sub">Legal compliance — mandatory</div>
+      </div>
+      <div class="step-chip">5 / 5</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="step-strip" data-screen="5"></div>
+      <div class="progress-bar"><div class="progress-fill" id="bar-5" style="width:0%"></div></div>
+      <div class="progress-pct" id="pct-5">0% complete</div>
+    </div>
+
+    <div class="screen-body">
+
+      <!-- SEBON compliance badge -->
+      <div class="sebon-badge">
+        <div class="sb-icon">🏛️</div>
+        <div class="sb-text">
+          <div class="sb-title">SEBON / NEPSE Compliant</div>
+          <div class="sb-sub">Nepal Securities Board regulated · KYC/AML/CFT standard</div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary">
+        <div class="summary-name">Ram Bahadur Shrestha</div>
+        <div class="summary-id">Citizenship: 34-01-76-12345 &nbsp;·&nbsp; Kathmandu</div>
+        <div class="summary-chips">
+          <div class="summary-chip">📱 9813456789</div>
+          <div class="summary-chip">🏠 Bagmati, KTM-12</div>
+          <div class="summary-chip">💼 Govt. Services</div>
+          <div class="summary-chip">🏦 Bank linked ✓</div>
+        </div>
+      </div>
+
+      <!-- Declarations -->
+      <div class="card">
+        <div class="card-label">Compliance Declarations</div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-lbl">Politically Exposed Person (PEP)</div>
+              <div class="toggle-sub">Self or immediate family member</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-lbl">US Person</div>
+              <div class="toggle-sub">Citizenship or green card holder</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-lbl">Non-Resident Nepali (NRN)</div>
+              <div class="toggle-sub">Living abroad with NRN status</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-lbl">Foreign Work Permit Holder</div>
+              <div class="toggle-sub">Currently working abroad on a permit</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-lbl">Opening DMAT &amp; Broker A/C (TMS)</div>
+              <div class="toggle-sub">I agree to open a DMAT &amp; TMS broker account</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:10px;color:var(--muted);text-align:center;line-height:1.7;padding:0 4px;font-weight:500">
+        By submitting, I declare all information provided is true and accurate to the best of my knowledge in accordance with Nepal Securities Board (SEBON) regulations.
+      </div>
+
+    </div>
+
+    <div class="screen-footer">
+      <button class="btn-primary" onclick="go('success')" style="background:linear-gradient(135deg,#059669,#047857);box-shadow:0 8px 22px rgba(5,150,105,.38)">
+        Submit KYC Application
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       SCREEN — Success
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-success">
+    <!-- Hero band with status bar built in -->
+    <div class="success-hero">
+      <div class="status-bar" style="background:transparent;color:rgba(255,255,255,.7);padding:0;margin-bottom:4px;flex-shrink:0"><span>9:53</span><span>●●● ▲ 🔋</span></div>
+      <div class="success-check">✓</div>
+      <div class="success-hero-title">Application Submitted!</div>
+      <div class="success-hero-sub">Your KYC is under review at Broker 61.<br/>You'll be notified once verified.</div>
+      <!-- Reference card inside hero -->
+      <div class="success-ref-card">
+        <div>
+          <div class="ref-lbl">Application Reference</div>
+          <div class="ref-num">B61-KYC-2026-00892</div>
+        </div>
+        <button class="ref-copy" onclick="toast('📋 Reference copied!','success')">Copy</button>
+      </div>
+    </div>
+
+    <!-- Scrollable body below hero -->
+    <div style="flex:1;overflow-y:auto;padding:14px 14px 18px;display:flex;flex-direction:column;gap:12px;">
+
+      <!-- Status timeline -->
+      <div class="success-timeline">
+        <div class="tl-item">
+          <div class="tl-dot done">✅</div>
+          <div>
+            <div class="tl-label">Submitted</div>
+            <div class="tl-sub">Documents &amp; data received</div>
+          </div>
+          <div class="tl-badge done">Done</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot active">🔍</div>
+          <div>
+            <div class="tl-label">Under Review</div>
+            <div class="tl-sub">Est. 24–48 working hours</div>
+          </div>
+          <div class="tl-badge active">In Progress</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot pending">🛡️</div>
+          <div>
+            <div class="tl-label">KYC Verified</div>
+            <div class="tl-sub">Identity &amp; documents cleared</div>
+          </div>
+          <div class="tl-badge pending">Pending</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot pending">🚀</div>
+          <div>
+            <div class="tl-label">Account Active</div>
+            <div class="tl-sub">Ready to trade on NEPSE</div>
+          </div>
+          <div class="tl-badge pending">Pending</div>
+        </div>
+      </div>
+
+      <!-- What we received -->
+      <div class="success-next">
+        <div class="success-next-title">WHAT WE RECEIVED</div>
+        <div class="next-item">
+          <div class="next-num">✓</div>
+          <span>Citizenship OCR — 14 fields extracted</span>
+        </div>
+        <div class="next-item">
+          <div class="next-num">✓</div>
+          <span>Selfie verified via liveness check</span>
+        </div>
+        <div class="next-item">
+          <div class="next-num">✓</div>
+          <span>NID No. confirmed · Signature saved</span>
+        </div>
+        <div class="next-item">
+          <div class="next-num">✓</div>
+          <span>Bank account linked via QR scan</span>
+        </div>
+        <div class="next-item">
+          <div class="next-num">✓</div>
+          <span>Self-declaration &amp; compliance signed</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button class="btn-primary" onclick="go('landing')" style="width:100%;margin-top:2px">
+        Back to Home
+      </button>
+      <div style="text-align:center;font-size:10px;color:var(--muted);font-weight:600">
+        Need help? Call <strong style="color:var(--P)">01-5970061</strong> or email <strong style="color:var(--P)">kyc@broker61.com.np</strong>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ PAN DETAILS BOTTOM SHEET ══ -->
+  <div class="nom-sheet-overlay" id="pan-sheet-overlay" onclick="closePanSheet()"></div>
+  <div class="nom-sheet" id="pan-sheet" style="max-height:78%">
+    <div class="nom-sheet-handle"></div>
+    <!-- Header -->
+    <div style="padding:16px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #F0E9D8;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#92400E,#D97706);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🪪</div>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:#0D1B2A;letter-spacing:-.3px">PAN Verification</div>
+          <div style="font-size:10.5px;color:#8D99B0;font-weight:500;margin-top:1px">Upload card · PAN auto-detected via OCR</div>
+        </div>
+      </div>
+      <button onclick="closePanSheet()" style="background:none;border:none;font-size:18px;color:#8D99B0;cursor:pointer;padding:2px 4px;line-height:1">✕</button>
+    </div>
+    <!-- Body -->
+    <div class="nom-sheet-body" style="gap:14px">
+      <!-- Regulatory notice -->
+      <div style="display:flex;align-items:flex-start;gap:10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:11px;padding:11px 13px">
+        <span style="font-size:16px;flex-shrink:0;margin-top:1px">⚠️</span>
+        <div style="font-size:10.5px;color:#92400E;font-weight:600;line-height:1.5">SEBON requires PAN for annual transactions exceeding <strong>NPR 5,00,000</strong>. Your PAN will be verified with IRD.</div>
+      </div>
+      <!-- Upload first — OCR fills PAN -->
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#0D1B2A;letter-spacing:.3px;text-transform:uppercase;margin-bottom:8px">Step 1 — Upload PAN Card</div>
+        <div id="pan-upload-area" style="border:1.5px dashed #D97706;border-radius:14px;background:#FFFBEB;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:background .2s" onclick="simulatePanOCR()">
+          <div id="pan-upload-idle" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="width:44px;height:44px;border-radius:12px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:22px">🪪</div>
+            <div style="font-size:12px;font-weight:700;color:#92400E">Upload PAN Card</div>
+            <div style="font-size:10px;color:#A16207">Photo or scanned copy — JPG, PNG, PDF</div>
+            <div style="display:flex;gap:8px;margin-top:2px">
+              <button class="upload-btn cam" style="pointer-events:none">📷 Camera</button>
+              <button class="upload-btn gal" style="pointer-events:none">📁 Gallery</button>
+            </div>
+          </div>
+          <div id="pan-upload-scanning" style="display:none;flex-direction:column;align-items:center;gap:8px">
+            <div style="font-size:26px;animation:spin 1s linear infinite">⚙️</div>
+            <div style="font-size:11px;font-weight:700;color:#92400E">Reading PAN card…</div>
+            <div style="font-size:10px;color:#A16207">Extracting PAN number via OCR</div>
+          </div>
+          <div id="pan-upload-done" style="display:none;flex-direction:row;align-items:center;gap:12px;width:100%">
+            <div style="width:40px;height:40px;border-radius:10px;background:#D1FAE5;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">✅</div>
+            <div style="flex:1">
+              <div style="font-size:12px;font-weight:800;color:#065F46">PAN Card Uploaded</div>
+              <div style="font-size:10px;color:#059669;margin-top:1px">PAN number extracted successfully</div>
+            </div>
+            <button onclick="event.stopPropagation();resetPanUpload()" style="background:none;border:1px solid #D1D5DB;border-radius:8px;padding:4px 10px;font-size:10px;color:#6B7280;cursor:pointer;font-family:inherit">Re-upload</button>
+          </div>
+        </div>
+      </div>
+      <!-- PAN Number — auto-filled, user-editable -->
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#0D1B2A;letter-spacing:.3px;text-transform:uppercase;margin-bottom:8px">Step 2 — Verify PAN Number</div>
+        <div style="position:relative">
+          <input class="field-input" id="pan-number-input" placeholder="Auto-detected after upload" maxlength="9" inputmode="numeric"
+            oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"
+            style="padding-right:70px" />
+          <span id="pan-ocr-badge" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#D1FAE5;color:#065F46;font-size:9px;font-weight:800;padding:3px 7px;border-radius:20px;letter-spacing:.3px">OCR ✓</span>
+        </div>
+        <div style="font-size:10px;color:#8D99B0;margin-top:5px">9-digit numeric PAN as issued by IRD Nepal. You may correct if OCR misread.</div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div class="nom-sheet-footer">
+      <button class="btn-primary" onclick="savePAN()" style="background:linear-gradient(115deg,#92400E,#D97706)">Confirm PAN</button>
+    </div>
+  </div>
+
+  <!-- ══ INVESTMENT CO. BOTTOM SHEET ══ -->
+  <div class="nom-sheet-overlay" id="inv-sheet-overlay" onclick="closeInvSheet()"></div>
+  <div class="nom-sheet" id="inv-sheet">
+    <div class="nom-sheet-handle"></div>
+    <div class="nom-sheet-head" style="background:linear-gradient(115deg,#0E7490,#0891B2 55%,#06B6D4)">
+      <div class="nom-sheet-head-icon">🏢</div>
+      <div>
+        <div class="nom-sheet-head-title">Investment Co. Involvement</div>
+        <div class="nom-sheet-head-sub">Director / board member details</div>
+      </div>
+      <button class="nom-sheet-close" onclick="closeInvSheet()">✕</button>
+    </div>
+    <div class="nom-sheet-body">
+      <div style="background:#fff;border-radius:12px;padding:13px;border:1px solid #A5F3FC;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:10px;font-weight:800;color:#0E7490;text-transform:uppercase;letter-spacing:.7px;padding-bottom:8px;border-bottom:1px solid #A5F3FC">🏦 Company Details</div>
+        <div class="field-group" style="margin:0">
+          <div class="field-label">Company Name *</div>
+          <input class="field-input" id="inv-company" placeholder="Investment company name" />
+        </div>
+        <div class="field-group" style="margin:0">
+          <div class="field-label">Role / Designation *</div>
+          <select class="field-input" id="inv-role">
+            <option value="">— Select Role —</option>
+            <option>Director</option>
+            <option>Board Member</option>
+            <option>Chairman</option>
+            <option>CEO / MD</option>
+            <option>Promoter</option>
+            <option>Shareholder</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin:0">
+          <div class="field-label">Shareholding %</div>
+          <input class="field-input" id="inv-share" placeholder="e.g. 15%" inputmode="decimal" />
+        </div>
+      </div>
+    </div>
+    <div class="nom-sheet-footer">
+      <button class="btn-primary" style="width:100%;background:linear-gradient(135deg,#0E7490,#0891B2);box-shadow:0 6px 20px rgba(8,145,178,.4)" onclick="saveInv()">Save Details →</button>
+    </div>
+  </div>
+
+  <!-- ══ NOMINEE BOTTOM SHEET ══ -->
+  <div class="nom-sheet-overlay" id="nom-sheet-overlay" onclick="closeNomSheet()"></div>
+  <div class="nom-sheet" id="nom-sheet">
+    <div class="nom-sheet-handle"></div>
+
+    <!-- Header -->
+    <div class="nom-sheet-head">
+      <div class="nom-sheet-head-icon">🧑‍🤝‍🧑</div>
+      <div>
+        <div class="nom-sheet-head-title">Nominee Details</div>
+        <div class="nom-sheet-head-sub">Upload citizenship to auto-fill</div>
+      </div>
+      <button class="nom-sheet-close" onclick="closeNomSheet()">✕</button>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="nom-sheet-body">
+
+      <!-- Citizenship upload -->
+      <div class="upload-area" id="nom-sheet-upload" style="height:86px;padding:8px" onclick="markNomUpload(this)">
+        <div style="font-size:20px">🪪</div>
+        <div class="upload-title" style="font-size:12px">Upload Nominee Citizenship</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:1px">Name, Citizen No &amp; Address will be auto-filled</div>
+        <div class="upload-actions" style="margin-top:4px">
+          <button class="upload-btn cam">📷 Camera</button>
+          <button class="upload-btn gal">📁 Gallery</button>
+        </div>
+      </div>
+
+      <!-- OCR scanning -->
+      <div id="nom-ocr-scanning" style="display:none;align-items:center;gap:10px;background:#ECFDF5;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px">
+        <div style="font-size:20px;animation:spin 1s linear infinite">⚙️</div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#059669">Reading citizenship…</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Extracting nominee details via OCR</div>
+        </div>
+      </div>
+
+      <!-- Identity card -->
+      <div class="nom-id-card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="nom-id-label" style="padding:0;border:none;margin:0">👤 Identity</div>
+          <span id="nom-name-badge" style="display:none;font-size:9px;background:#DCFCE7;color:#166534;font-weight:700;padding:2px 8px;border-radius:20px">OCR ✓</span>
+        </div>
+        <div style="height:1px;background:#BBF7D0"></div>
+        <div class="field-row" style="gap:8px">
+          <div class="field-group" style="margin:0;flex:0 0 110px">
+            <div class="field-label">Relation *</div>
+            <select class="field-input" id="nom-relation">
+              <option value="">— Select —</option>
+              <option>Father</option><option>Mother</option><option>Spouse</option>
+              <option>Son</option><option>Daughter</option><option>Brother</option><option>Sister</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin:0">
+            <div class="field-label">Full Name *</div>
+            <input class="field-input" id="nom-fullname" placeholder="Legal name" />
+          </div>
+        </div>
+        <div class="field-group" style="margin:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div class="field-label" style="margin:0">Citizenship No *</div>
+            <span id="nom-cit-badge" style="display:none;font-size:9px;background:#DCFCE7;color:#166534;font-weight:700;padding:2px 7px;border-radius:20px">OCR ✓</span>
+          </div>
+          <input class="field-input" id="nom-cit-no" placeholder="Citizenship number" />
+        </div>
+        <div class="field-group" style="margin:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div class="field-label" style="margin:0">Address *</div>
+            <span id="nom-addr-badge" style="display:none;font-size:9px;background:#DCFCE7;color:#166534;font-weight:700;padding:2px 7px;border-radius:20px">OCR ✓</span>
+          </div>
+          <input class="field-input" id="nom-address" placeholder="Permanent address" />
+        </div>
+      </div>
+
+      <!-- Documents card -->
+      <div class="nom-docs-card">
+        <div class="nom-docs-label">📎 Documents</div>
+        <div class="field-row">
+          <div class="doc-mini" onclick="markDone(this,'Left Thumb ✓')">
+            <div class="d-icon">👍</div>
+            <div class="d-label">Left Thumb</div>
+            <div class="d-hint">Upload</div>
+          </div>
+          <div class="doc-mini" onclick="markDone(this,'Right Thumb ✓')">
+            <div class="d-icon">👍</div>
+            <div class="d-label">Right Thumb</div>
+            <div class="d-hint">Upload</div>
+          </div>
+          <div class="doc-mini" onclick="markDone(this,'Signature ✓')">
+            <div class="d-icon">✍️</div>
+            <div class="d-label">Signature</div>
+            <div class="d-hint">Upload</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /nom-sheet-body -->
+
+    <!-- Footer CTA -->
+    <div class="nom-sheet-footer">
+      <button class="btn-primary" style="width:100%" onclick="saveNominee()">Save Nominee →</button>
+    </div>
+  </div><!-- /nom-sheet -->
+
+</div><!-- /phone -->
+</div><!-- /viewport-scaler -->
+
+<script>
+  /* ══════════════════════════════════════════════
+     LANGUAGE SYSTEM
+  ══════════════════════════════════════════════ */
+  let currentLang = 'en';
+  const LABELS = {
+    en: {
+      'screen-title-1': 'Start KYC',          'screen-sub-1': 'Broker 61 — Individual Onboarding',
+      'screen-title-2': 'Verify Identity',     'screen-sub-2': 'Confirm OCR data — tap any field to edit',
+      'screen-title-3': 'Address & Documents', 'screen-sub-3': 'Current address · NID · Signature',
+      'screen-title-4': 'Full Profile',        'screen-sub-4': 'Family · Occupation · Bank',
+      'screen-title-5': 'Self Declaration',    'screen-sub-5': 'Legal compliance — mandatory',
+      'upload-title': 'Upload Citizenship Card',
+      'upload-hint': 'Front side — we\'ll auto-extract your details via OCR.\nDevanagari → English supported.',
+    },
+    ne: {
+      'screen-title-1': 'KYC सुरु गर्नुहोस्',  'screen-sub-1': 'ब्रोकर ६१ — व्यक्तिगत अनबोर्डिङ',
+      'screen-title-2': 'परिचय प्रमाणित',       'screen-sub-2': 'OCR डेटा पुष्टि गर्नुहोस् — सम्पादन गर्न ट्याप गर्नुहोस्',
+      'screen-title-3': 'ठेगाना र कागजात',     'screen-sub-3': 'हालको ठेगाना · राष्ट्रिय परिचय · दस्तखत',
+      'screen-title-4': 'पूर्ण प्रोफाइल',       'screen-sub-4': 'परिवार · पेसा · बैंक',
+      'screen-title-5': 'स्व-घोषणा',            'screen-sub-5': 'कानुनी अनुपालन — अनिवार्य',
+      'upload-title': 'नागरिकता कार्ड अपलोड गर्नुहोस्',
+      'upload-hint': 'अगाडिको भाग — हामी OCR मार्फत विवरण स्वत: निकाल्नेछौं।\nदेवनागरी → अंग्रेजी समर्थित।',
+    }
+  };
+
+  function toggleLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    // Update key texts
+    for (let n = 1; n <= 5; n++) {
+      const s = document.getElementById('screen-' + n);
+      if (!s) continue;
+      const titleEl = s.querySelector('.screen-title');
+      const subEl   = s.querySelector('.screen-sub');
+      if (titleEl && LABELS[lang]['screen-title-'+n]) titleEl.textContent = LABELS[lang]['screen-title-'+n];
+      if (subEl   && LABELS[lang]['screen-sub-'+n])   subEl.textContent   = LABELS[lang]['screen-sub-'+n];
+    }
+    const upTitle = document.getElementById('up-title');
+    if (upTitle && !document.getElementById('upload-area').classList.contains('done')) {
+      upTitle.textContent = LABELS[lang]['upload-title'];
+    }
+    toast(lang === 'ne' ? '🇳🇵 नेपाली भाषा सक्षम' : '🇬🇧 English enabled', 'info');
+  }
+
+  /* ══════════════════════════════════════════════
+     TOAST SYSTEM
+  ════════════════════════════════════════════��═ */
+  function toast(msg, type = '') {
+    const wrap = document.getElementById('toast-wrap');
+    if (!wrap) return;
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.textContent = msg;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  /* ── Support FAB ── */
+  function toggleFabDrawer() {
+    const drawer = document.getElementById('fab-drawer');
+    const isOpen = drawer.classList.contains('open');
+    if (isOpen) { closeFabDrawer(); } else { drawer.classList.add('open'); }
+  }
+  function closeFabDrawer() {
+    document.getElementById('fab-drawer').classList.remove('open');
+  }
+  // Close drawer when tapping elsewhere on the phone
+  document.addEventListener('click', function(e) {
+    const fab = document.getElementById('fab-support');
+    const drawer = document.getElementById('fab-drawer');
+    if (drawer && fab && !fab.contains(e.target) && !drawer.contains(e.target)) {
+      closeFabDrawer();
+    }
+  });
+
+  /* ══════════════════════════════════════════════
+     STEP STRIP RENDERER
+  ══════════════════════════════════════════════ */
+  const STEP_LABELS = ['Upload', 'Verify', 'Address', 'Profile', 'Declare'];
+  // Orange → green gradient across 5 steps
+  const STEP_COLORS = ['#F97316','#F59E0B','#84CC16','#22C55E','#00B37D'];
+
+  function renderSteps(activeScreen) {
+    document.querySelectorAll('.step-strip[data-screen]').forEach(el => {
+      const sc = parseInt(el.dataset.screen);
+      if (sc !== activeScreen) return;
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const cls = i < activeScreen ? 'done' : i === activeScreen ? 'curr' : '';
+        const click = i < activeScreen ? `onclick="go(${i})"` : '';
+        const inner = i < activeScreen ? '✓' : i;
+        const col = STEP_COLORS[i - 1];
+        let style = '';
+        if (i < activeScreen) {
+          // completed: solid fill with that step's color
+          style = `style="background:${col};border-color:${col};"`;
+        } else if (i === activeScreen) {
+          // current: white node, text colored with current step color
+          style = `style="color:${col};"`;
+        }
+        html += `<div class="step-node ${cls}" ${click} title="${STEP_LABELS[i-1]}" ${style}>${inner}</div>`;
+        if (i < 5) {
+          const lineStyle = i < activeScreen ? `style="background:${col};"` : '';
+          html += `<div class="step-line ${i < activeScreen ? 'done' : ''}" ${lineStyle}></div>`;
+        }
+      }
+      el.innerHTML = html;
+    });
+  }
+
+  /* ══════════════════════════════════════════════
+     AUTO-SAVE CHIP
+  ══════════════════════════════════════════════ */
+  function showAutoSave(n) {
+    const chip = document.getElementById('autosave-' + n);
+    if (!chip) return;
+    chip.classList.add('show');
+    setTimeout(() => chip.classList.remove('show'), 2200);
+  }
+
+  /* ══════════════════════════════════════════════
+     B.S. DATE CONVERTER (approximate)
+  ══════════════════════════════════════════════ */
+  const BS_MONTHS = ['Baisakh','Jestha','Ashadh','Shrawan','Bhadra','Ashwin','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
+  function updateBs(inputEl, hintId) {
+    const hint = document.getElementById(hintId);
+    if (!hint || !inputEl.value) return;
+    const d = new Date(inputEl.value);
+    if (isNaN(d)) return;
+    // Approximate: AD year + 56 offset, month shifted by ~3.5 months
+    const bsYear  = d.getFullYear() + 56 + (d.getMonth() >= 3 ? 1 : 0);
+    const bsMonth = BS_MONTHS[(d.getMonth() + 9) % 12];
+    hint.textContent = `≈ ${bsYear} ${bsMonth} ${d.getDate()} B.S.`;
+  }
+
+  /* ══════════════════════════════════════════════
+     OCR SIMULATION
+  ══════════════════════════════════════════════ */
+  function startOCR() {
+    const overlay = document.getElementById('ocr-overlay');
+    document.getElementById('ocr-scanning').style.display = 'flex';
+    document.getElementById('ocr-result-view').style.display = 'none';
+    overlay.classList.add('active');
+
+    // Simulate OCR processing (2.5s scan → 1.2s result → navigate)
+    setTimeout(() => {
+      document.getElementById('ocr-scanning').style.display = 'none';
+      const rv = document.getElementById('ocr-result-view');
+      rv.style.display = 'flex';
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        markUploaded();
+        toast('✅ OCR complete — 14 fields extracted!', 'success');
+        setTimeout(() => go('selfie-a'), 700);
+      }, 1400);
+    }, 2600);
+  }
+
+  /* ══════════════════════════════════════════════
+     SIGNATURE CANVAS
+  ══════════════════════════════════════════════ */
+  function initSigCanvas() {
+    const canvas = document.getElementById('sig-canvas');
+    if (!canvas) return;
+    const wrap = document.getElementById('sig-canvas-wrap');
+    const ctx  = canvas.getContext('2d');
+
+    // Set physical resolution to 2× for crisp retina rendering
+    canvas.width  = canvas.offsetWidth  * 2;
+    canvas.height = 82 * 2;
+    canvas.style.height = '82px';
+    ctx.scale(2, 2);
+    ctx.strokeStyle = '#0D1B2A';
+    ctx.lineWidth   = 1.8;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+
+    let drawing = false;
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return { x: src.clientX - r.left, y: src.clientY - r.top };
+    }
+    function start(e) { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function move(e)  { e.preventDefault(); if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); wrap.classList.add('has-sig'); }
+    function stop()   { drawing = false; }
+
+    canvas.addEventListener('mousedown',  start);
+    canvas.addEventListener('mousemove',  move);
+    canvas.addEventListener('mouseup',    stop);
+    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove',  move,  { passive: false });
+    canvas.addEventListener('touchend',   stop);
+  }
+
+  /* ── Signature mode switching ── */
+  function setSigMode(mode) {
+    ['draw','camera','upload'].forEach(m => {
+      document.getElementById('sig-tab-' + m).classList.toggle('active', m === mode);
+      document.getElementById('sig-panel-' + m).style.display = m === mode ? 'block' : 'none';
+    });
+  }
+
+  /* ── Camera / Upload simulation ── */
+  function captureSigPhoto(source) {
+    const isCamera = source === 'camera';
+    const iconEl  = document.getElementById(isCamera ? 'sig-cam-icon'  : 'sig-upl-icon');
+    const titleEl = document.getElementById(isCamera ? 'sig-cam-title' : 'sig-upl-title');
+    const areaEl  = document.getElementById(isCamera ? 'sig-camera-area' : 'sig-upload-area');
+
+    // Already done — ignore
+    if (areaEl.classList.contains('done')) return;
+
+    iconEl.textContent  = '⏳';
+    titleEl.textContent = isCamera ? 'Opening camera…' : 'Reading file…';
+
+    setTimeout(() => {
+      // Draw a simulated cursive signature on the canvas
+      const canvas = document.getElementById('sig-canvas');
+      const ctx    = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0D1B2A';
+      ctx.lineWidth   = 3;
+      ctx.lineCap     = 'round';
+      ctx.lineJoin    = 'round';
+      // Draw a simple cursive-like squiggle as a simulated signature
+      const s = 2; // scale (canvas is 2×)
+      ctx.beginPath();
+      ctx.moveTo(30*s, 55*s);
+      ctx.bezierCurveTo(50*s,25*s, 90*s,70*s, 120*s,40*s);
+      ctx.bezierCurveTo(145*s,20*s, 160*s,65*s, 185*s,42*s);
+      ctx.bezierCurveTo(200*s,30*s, 215*s,55*s, 230*s,45*s);
+      ctx.stroke();
+      // Underline
+      ctx.beginPath();
+      ctx.moveTo(28*s, 68*s);
+      ctx.lineTo(200*s, 68*s);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      document.getElementById('sig-canvas-wrap').classList.add('has-sig');
+
+      // Mark the tapped area as done
+      areaEl.classList.add('done');
+      areaEl.style.borderColor = 'var(--success)';
+      areaEl.style.background  = '#E6FBF4';
+      iconEl.textContent  = '✅';
+      titleEl.textContent = isCamera ? 'Photo captured' : 'File uploaded';
+
+      // Mark signature saved
+      document.getElementById('sig-pad').classList.add('done');
+      toast('✅ Signature captured', 'success');
+      updateProgress(3);
+    }, 1200);
+  }
+
+  function clearSig() {
+    const canvas = document.getElementById('sig-canvas');
+    const ctx    = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('sig-canvas-wrap').classList.remove('has-sig');
+    document.getElementById('sig-pad').classList.remove('done');
+    // Reset camera/upload panels too
+    ['camera','upload'].forEach(src => {
+      const area  = document.getElementById('sig-' + src + '-area');
+      const icon  = document.getElementById('sig-' + (src==='camera'?'cam':'upl') + '-icon');
+      const title = document.getElementById('sig-' + (src==='camera'?'cam':'upl') + '-title');
+      if (!area) return;
+      area.classList.remove('done');
+      area.style.borderColor = '#C8D7EC';
+      area.style.background  = '#f8fafc';
+      icon.textContent  = src === 'camera' ? '📷' : '📁';
+      title.textContent = src === 'camera' ? 'Open Camera' : 'Choose from Gallery';
+    });
+    updateProgress(3);
+  }
+
+  function saveSig() {
+    const wrap = document.getElementById('sig-canvas-wrap');
+    if (!wrap.classList.contains('has-sig')) { toast('✏️ Please draw your signature first', 'error'); return; }
+    document.getElementById('sig-pad').classList.add('done');
+    toast('✅ Signature saved', 'success');
+    updateProgress(3);
+  }
+
+  /* ══════════════════════════════════════════════
+     FORM VALIDATION
+  ══════════════════════════════════════════════ */
+  function validateScreen(n) {
+    const errors = [];
+    if (n === 1) {
+      if (!document.getElementById('upload-area').classList.contains('done'))
+        errors.push({ msg: 'Please upload the front side of your Citizenship card' });
+      else if (!document.getElementById('upload-area-back').classList.contains('done'))
+        errors.push({ msg: 'Please upload the back side of your Citizenship card' });
+      const email = document.querySelector('#screen-1 input[placeholder="name@domain.com"]');
+      if (email && !email.value) { email.classList.add('error'); errors.push({ msg: 'Email address is required' }); }
+      else if (email && !/\S+@\S+\.\S+/.test(email.value)) { email.classList.add('error'); errors.push({ msg: 'Enter a valid email address' }); }
+    }
+    if (n === 2) {
+      const mother = document.querySelector('#screen-2 input[placeholder="Mother\'s name"]');
+      if (mother && !mother.value.trim()) { mother.classList.add('error'); errors.push({ msg: "Mother's name is required" }); }
+    }
+    if (n === 3) {
+      const nid = document.querySelector('#screen-3 input[placeholder="National ID as issued"]');
+      if (nid && !nid.value.trim()) { nid.classList.add('error'); errors.push({ msg: 'NID number is required' }); }
+      if (!document.getElementById('sig-canvas-wrap').classList.contains('has-sig'))
+        errors.push({ msg: 'Please draw and save your signature' });
+    }
+    if (errors.length) { toast('⚠️ ' + errors[0].msg, 'error'); return false; }
+    return true;
+  }
+
+  /* ══════════════════════════════════════════════
+     NAVIGATION (enhanced)
+  ══════════════════════════════════════════════ */
+  function go(n) {
+    const prevScreen = document.querySelector('.screen.active');
+    const prevNum    = parseInt(prevScreen?.id?.replace('screen-', ''));
+
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = 'none';
+    });
+    const t = document.getElementById('screen-' + n);
+    if (t) { t.style.display = 'flex'; t.classList.add('active'); }
+
+    document.querySelectorAll('.nav-dot').forEach((d, i) => {
+      d.classList.toggle('active', i + 1 === n);
+    });
+
+    if (typeof n === 'number') {
+      updateProgress(n);
+      renderSteps(n);
+      if (prevNum && n > prevNum) {
+        setTimeout(() => { showAutoSave(n); toast('✓ Progress saved', 'success'); }, 300);
+      }
+    }
+
+    // Auto-start selfie countdown when entering camera screen
+    if (n === 'selfie-b') {
+      setTimeout(startSelfieCountdown, 600); // brief delay for screen entrance
+    } else {
+      clearTimeout(selfieTimer); // cancel if user navigates away
+    }
+  }
+
+  /* ══════════════════════════════════════════════
+     FIELD REGISTRY — unchanged from original
+  ══════════════════════════════════════════════ */
+  const FIELDS = {
+    1: [
+      { id: 'upload-area', type: 'upload' },
+      { sel: '#screen-1 input[placeholder="name@domain.com"]', type: 'text' },
+    ],
+    2: [
+      { sel: '#screen-2 input[value="Ram Bahadur Shrestha"]', type: 'prefilled' },
+      { sel: '#screen-2 select',                              type: 'prefilled', count: 3 },
+      { sel: '#screen-2 input[value="15/08/1995"]',          type: 'prefilled' },
+      { sel: '#screen-2 input[value="34-01-76-12345"]',      type: 'prefilled' },
+      { sel: '#screen-2 input[value="20/03/2018"]',          type: 'prefilled' },
+      { sel: '#screen-2 input[value="Kathmandu"]',           type: 'prefilled' },
+      { sel: '#screen-2 input[value="Hari Prasad Shrestha"]',type: 'prefilled' },
+      { sel: '#screen-2 input[placeholder="Enter mother\'s name"]', type: 'text' },
+      { sel: '#screen-2 input[value="Kathmandu Metropolitan"]',     type: 'prefilled' },
+      { sel: '#screen-2 input[value="12"]',                  type: 'prefilled' },
+    ],
+    3: [
+      { id: 'sig-pad', type: 'sig' },
+      { sel: '#screen-3 input[placeholder="National ID as issued"]', type: 'text' },
+    ],
+    4: [
+      { sel: '#screen-4 input[placeholder="Full name"]',     type: 'text' },
+      { sel: '#screen-4 select',                             type: 'select' },
+      { sel: '#screen-4 input[placeholder="Employer name"]', type: 'text' },
+      { sel: '#screen-4 input[placeholder="Job title"]',     type: 'text' },
+      { id: 'bank-name', type: 'select' },
+    ],
+    5: [
+      // screen 5 starts at 80% (cumulative) — all prior screens done
+      // the 4 toggles each add weight
+      { sel: '#screen-5 .toggle', type: 'toggle', count: 4 },
+    ],
+  };
+
+  /* cumulative weight of each screen (sums to 100) */
+  const SCREEN_BASE  = { 1: 0,  2: 20, 3: 40, 4: 60, 5: 80 };
+  const SCREEN_RANGE = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 };
+
+  function calcPct(screenNum) {
+    const defs = FIELDS[screenNum];
+    if (!defs) return SCREEN_BASE[screenNum] || 0;
+
+    let total = 0, filled = 0;
+
+    defs.forEach(f => {
+      if (f.type === 'prefilled') {
+        const c = f.count || 1;
+        total += c; filled += c;           // OCR / pre-filled always count
+        return;
+      }
+      if (f.type === 'upload') {
+        total++;
+        if (document.getElementById('upload-area')?.classList.contains('done')) filled++;
+        return;
+      }
+      if (f.type === 'sig') {
+        total++;
+        if (document.getElementById('sig-pad')?.classList.contains('done')) filled++;
+        return;
+      }
+      if (f.type === 'qr') {
+        total++;
+        const el = document.getElementById(f.id);
+        if (el && el.value && el.value !== 'Tap QR to fill') filled++;
+        return;
+      }
+      if (f.type === 'toggle') {
+        const c = f.count || 1;
+        total += c;
+        const on = document.querySelectorAll('#screen-5 .toggle.on').length;
+        filled += Math.min(on, c);
+        return;
+      }
+      if (f.type === 'select') {
+        const els = document.querySelectorAll(f.sel);
+        els.forEach(el => {
+          total++;
+          if (el.value) filled++;
+        });
+        return;
+      }
+      // text
+      const el = f.id
+        ? document.getElementById(f.id)
+        : document.querySelector(f.sel);
+      if (el) {
+        total++;
+        if (el.value && el.value.trim() !== '') filled++;
+      }
+    });
+
+    const screenPct = total > 0 ? (filled / total) * SCREEN_RANGE[screenNum] : 0;
+    return Math.round(SCREEN_BASE[screenNum] + screenPct);
+  }
+
+  function updateProgress(screenNum) {
+    const pct = calcPct(screenNum);
+    const bar = document.getElementById('bar-' + screenNum);
+    const lbl = document.getElementById('pct-' + screenNum);
+    if (bar) bar.style.width = pct + '%';
+    if (lbl) lbl.textContent = pct + '% complete';
+    // update color near 100
+    if (bar) bar.style.background =
+      pct >= 100 ? 'linear-gradient(90deg,#3FB262,#065f46)'
+                 : 'linear-gradient(90deg,#095575,#022F99)';
+  }
+
+  function bindScreenListeners(screenNum) {
+    const screen = document.getElementById('screen-' + screenNum);
+    if (!screen) return;
+    screen.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input',  () => updateProgress(screenNum));
+      el.addEventListener('change', () => updateProgress(screenNum));
+    });
+  }
+
+  /* ── Selfie flow ── */
+  let selfieTimer = null;
+
+  function startSelfieCountdown() {
+    // Reset state
+    clearTimeout(selfieTimer);
+    const oval     = document.getElementById('selfie-oval');
+    const fill     = document.getElementById('countdown-fill');
+    const numBadge = document.getElementById('countdown-num');
+    const statusTxt= document.getElementById('selfie-status-txt');
+    const face     = document.getElementById('selfie-face-hint');
+    const PERIMETER = 769; // approximate ellipse perimeter px
+
+    oval.style.borderColor = 'rgba(255,255,255,.7)';
+    oval.style.boxShadow   = '0 0 0 9999px rgba(0,0,0,.5)';
+    face.textContent       = '😶';
+    fill.style.strokeDashoffset = PERIMETER;
+    fill.style.stroke           = '#60A5FA';
+    numBadge.style.display = 'block';
+    numBadge.textContent   = 'Detecting face…';
+    statusTxt.textContent  = 'Position your face in the frame';
+
+    // Step 1 — face detected at 2s
+    selfieTimer = setTimeout(() => {
+      oval.style.borderColor = '#3FB262';
+      oval.style.boxShadow   = '0 0 0 9999px rgba(0,0,0,.5), 0 0 22px rgba(63,178,98,.55)';
+      fill.style.stroke      = '#3FB262';
+      face.textContent       = '😊';
+      statusTxt.textContent  = 'Face detected — hold still';
+
+      // Animate ring filling over 3 seconds
+      let remaining = 3;
+      fill.style.strokeDashoffset = PERIMETER * (remaining / 5); // already 2s gone
+      numBadge.textContent = `Capturing in ${remaining}…`;
+
+      const tick = setInterval(() => {
+        remaining--;
+        const elapsed = 5 - remaining; // total elapsed (2 already done)
+        fill.style.strokeDashoffset = PERIMETER * (1 - elapsed / 5);
+        if (remaining > 0) {
+          numBadge.textContent = `Capturing in ${remaining}…`;
+        } else {
+          clearInterval(tick);
+          numBadge.textContent = '📸 Captured!';
+          fill.style.stroke    = '#fff';
+          setTimeout(() => captureSelfie(), 400);
+        }
+      }, 1000);
+
+    }, 2000);
+  }
+
+  function detectFace() {} // kept for compatibility — auto-detection handles it
+
+  function captureSelfie() {
+    document.getElementById('countdown-num').style.display = 'none';
+    go(2);
+  }
+
+  function retakeSelfie() {
+    clearTimeout(selfieTimer);
+    go('selfie-b');
+  }
+
+  /* ── Screen 1 ── */
+  function markUploaded() {
+    const a = document.getElementById('upload-area');
+    if (a.classList.contains('done')) return;
+    a.classList.add('done');
+    document.getElementById('up-icon').textContent = '✅';
+    document.getElementById('up-title').textContent = 'Front Uploaded';
+    document.getElementById('up-hint').textContent = 'OCR complete · Now upload back side';
+    updateProgress(1);
+  }
+  function startOCRBack() {
+    const back = document.getElementById('upload-area-back');
+    if (back.classList.contains('done')) return;
+    const overlay = document.getElementById('ocr-overlay');
+    document.getElementById('ocr-scanning').style.display = 'flex';
+    document.getElementById('ocr-result-view').style.display = 'none';
+    document.querySelector('#ocr-scanning div').textContent = 'Scanning Back Side';
+    overlay.classList.add('active');
+    setTimeout(() => {
+      document.getElementById('ocr-scanning').style.display = 'none';
+      const rv = document.getElementById('ocr-result-view');
+      rv.style.display = 'flex';
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        document.querySelector('#ocr-scanning div').textContent = 'Scanning Citizenship Card';
+        back.classList.add('done');
+        back.querySelector('.upload-title').textContent = 'Back Uploaded';
+        back.querySelector('.upload-hint').textContent = 'Address info captured ✓';
+        back.querySelector('.upload-icon') && (back.querySelector('.upload-icon').textContent = '✅');
+        // swap emoji in first child div
+        const icon = back.querySelector('div[style*="font-size:26px"]');
+        if (icon) icon.textContent = '✅';
+        toast('✅ Back side scanned successfully', 'success');
+        updateProgress(1);
+      }, 1200);
+    }, 2200);
+  }
+
+  /* ── NID upload → auto-fill NID number ── */
+  function uploadNID(el) {
+    if (el.classList.contains('done')) return;
+
+    // Show scanning state
+    document.getElementById('nid-doc-icon').textContent = '⏳';
+    document.getElementById('nid-doc-label').textContent = 'Scanning NID…';
+    document.getElementById('nid-doc-hint').textContent = 'Extracting National ID number via OCR';
+    document.getElementById('nid-upload-actions').style.display = 'none';
+
+    setTimeout(() => {
+      // Simulate OCR extracting NID number
+      const nidInput = document.getElementById('nid-number');
+      nidInput.value = '1234-5678-9012';
+      nidInput.classList.add('ocr-fill');
+      nidInput.classList.remove('error');
+
+      // Mark doc as done
+      el.classList.add('done');
+      document.getElementById('nid-doc-icon').textContent = '✅';
+      document.getElementById('nid-doc-label').textContent = 'NID Card Uploaded';
+      document.getElementById('nid-doc-hint').textContent = 'NID No. auto-filled from document';
+
+      toast('✅ NID scanned — number auto-filled', 'success');
+      updateProgress(3);
+    }, 1400);
+  }
+
+  /* Remove error highlight on type */
+  function clearError(el) { el.classList.remove('error'); }
+
+  /* ── Screen 3 ── */
+  function toggleCurrentAddr() {
+    const tog = document.getElementById('same-addr-toggle');
+    const fields = document.getElementById('current-addr-fields');
+    tog.classList.toggle('on');
+    fields.classList.toggle('open');
+    updateProgress(3);
+  }
+  function toggleOutsideNepal() {
+    const val = document.getElementById('addr-country').value;
+    document.getElementById('inside-nepal-fields').style.display  = val === 'np' ? 'flex' : 'none';
+    document.getElementById('outside-nepal-fields').style.display = val !== 'np' ? 'flex' : 'none';
+  }
+  function markSigned() {
+    const p = document.getElementById('sig-pad');
+    p.classList.add('done');
+    p.textContent = '✅  Signature captured';
+    updateProgress(3);
+  }
+
+  /* ── Screen 4 ── */
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      if (b.getAttribute('onclick').includes(name)) b.classList.add('active');
+    });
+  }
+  function setMarital(el) {
+    el.classList.toggle('on');
+    const married = el.classList.contains('on');
+    document.getElementById('marital').value = married ? 'married' : 'single';
+    document.getElementById('marital-sub').textContent = married ? 'Married' : 'Single';
+    document.getElementById('spouse-wrap').style.display = married ? 'flex' : 'none';
+    updateProgress(4);
+  }
+  function toggleSpouse() {}
+  function toggleOccFields() {
+    const v = document.getElementById('occ').value;
+    document.getElementById('emp-fields').style.display = v === 'inactive' ? 'none' : 'flex';
+    updateProgress(4);
+  }
+  function handleNomineeRowClick() {
+    const tog = document.getElementById('nominee-toggle');
+    if (tog.classList.contains('on')) {
+      openNomSheet();           // already ON — reopen sheet
+    } else {
+      tog.classList.add('on');  // turn ON and open sheet
+      document.getElementById('nominee-row-sub').textContent = 'Tap to view or edit nominee';
+      openNomSheet();
+    }
+  }
+  function handleNomineeToggleClick() {
+    const tog = document.getElementById('nominee-toggle');
+    if (tog.classList.contains('on')) {
+      // Turn OFF — clear all data
+      removeNominee();
+    } else {
+      // Turn ON — open sheet
+      tog.classList.add('on');
+      document.getElementById('nominee-row-sub').textContent = 'Tap to view or edit nominee';
+      openNomSheet();
+    }
+  }
+  function toggleNominee(tog) { handleNomineeToggleClick(); }
+  function removeNominee() {
+    document.getElementById('nominee-toggle').classList.remove('on');
+    document.getElementById('nom-summary').classList.remove('visible');
+    document.getElementById('nominee-row-sub').textContent = 'Designate a beneficiary';
+    closeNomSheet();
+    // Reset sheet fields
+    ['nom-fullname','nom-cit-no','nom-address'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.value = ''; el.classList.remove('ocr-fill'); }
+    });
+    ['nom-name-badge','nom-cit-badge','nom-addr-badge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const upload = document.getElementById('nom-sheet-upload');
+    if (upload) {
+      upload.classList.remove('done');
+      upload.querySelector('.upload-title').textContent = 'Upload Nominee Citizenship';
+    }
+  }
+  function openNomSheet() {
+    document.getElementById('nom-sheet').classList.add('open');
+    document.getElementById('nom-sheet-overlay').classList.add('open');
+  }
+  function closeNomSheet() {
+    document.getElementById('nom-sheet').classList.remove('open');
+    document.getElementById('nom-sheet-overlay').classList.remove('open');
+  }
+  function saveNominee() {
+    const name = document.getElementById('nom-fullname').value.trim();
+    const rel  = document.getElementById('nom-relation').value;
+    if (!name) { toast('Enter nominee full name', 'error'); return; }
+    closeNomSheet();
+    const summary = document.getElementById('nom-summary');
+    document.getElementById('nom-summary-name').textContent = name || 'Nominee';
+    document.getElementById('nom-summary-rel').textContent  = rel  || 'Nominee';
+    summary.classList.add('visible');
+    toast('✅ Nominee saved successfully', 'success');
+  }
+  function markNomUpload(el) {
+    if (el.classList.contains('done')) return;
+    el.classList.add('done');
+    el.querySelector('.upload-title').textContent = '✅ Citizenship Uploaded';
+
+    const scanning = document.getElementById('nom-ocr-scanning');
+    scanning.style.display = 'flex';
+
+    setTimeout(() => {
+      scanning.style.display = 'none';
+
+      const name = document.getElementById('nom-fullname');
+      const cit  = document.getElementById('nom-cit-no');
+      const addr = document.getElementById('nom-address');
+
+      name.value = 'Hari Prasad Sharma';
+      cit.value  = '07-02-78-12345';
+      addr.value = 'Bharatpur-10, Chitwan';
+
+      [name, cit, addr].forEach(inp => inp.classList.add('ocr-fill'));
+
+      document.getElementById('nom-name-badge').style.display = 'inline-block';
+      document.getElementById('nom-cit-badge').style.display  = 'inline-block';
+      document.getElementById('nom-addr-badge').style.display = 'inline-block';
+
+      toast('✅ Nominee citizenship read — 3 fields auto-filled', 'success');
+    }, 1800);
+  }
+  function markSpouseCit(el) {
+    if (el.classList.contains('done')) return;
+    el.classList.add('done');
+    el.querySelector('.upload-title').textContent = "✅ Citizenship Uploaded";
+
+    const scanning = document.getElementById('spouse-ocr-scanning');
+    scanning.style.display = 'flex';
+
+    setTimeout(() => {
+      scanning.style.display = 'none';
+
+      const sn = document.getElementById('spouse-name');
+      const fi = document.getElementById('father-inlaw');
+      const mi = document.getElementById('mother-inlaw');
+
+      sn.value = 'Sita Sharma';
+      fi.value = 'Ram Bahadur Sharma';
+      mi.value = 'Kamala Devi Sharma';
+
+      [sn, fi, mi].forEach(inp => inp.classList.add('ocr-fill'));
+
+      document.getElementById('spouse-ocr-badge').style.display  = 'inline-block';
+      document.getElementById('inlaw-ocr-badge').style.display   = 'inline-block';
+
+      toast('✅ Spouse citizenship read — 3 fields auto-filled', 'success');
+    }, 1800);
+  }
+  function markDone(el, label) {
+    el.classList.add('done');
+    el.querySelector('.d-label').textContent = label;
+  }
+  function togglePAN() {
+    const high = document.getElementById('txn-select').value === 'high';
+    if (high) { openPanSheet(); }
+    else { closePanSheet(); document.getElementById('pan-summary').classList.remove('visible'); document.getElementById('pan-section').style.display = 'none'; }
+    updateProgress(4);
+  }
+  function openPanSheet() {
+    document.getElementById('pan-sheet').classList.add('open');
+    document.getElementById('pan-sheet-overlay').classList.add('open');
+  }
+  function closePanSheet() {
+    document.getElementById('pan-sheet').classList.remove('open');
+    document.getElementById('pan-sheet-overlay').classList.remove('open');
+  }
+  let panUploaded = false;
+  function simulatePanOCR() {
+    if (panUploaded) return;
+    const idle    = document.getElementById('pan-upload-idle');
+    const scanning= document.getElementById('pan-upload-scanning');
+    const done    = document.getElementById('pan-upload-done');
+    const area    = document.getElementById('pan-upload-area');
+    idle.style.display = 'none';
+    scanning.style.display = 'flex';
+    area.style.pointerEvents = 'none';
+    const delay = 1500 + Math.random() * 500;
+    setTimeout(() => {
+      scanning.style.display = 'none';
+      done.style.display = 'flex';
+      area.style.background = '#ECFDF5';
+      area.style.borderColor = '#6EE7B7';
+      area.style.pointerEvents = 'auto';
+      panUploaded = true;
+      // Auto-fill PAN with simulated OCR result
+      const fakePan = String(Math.floor(100000000 + Math.random() * 900000000));
+      const inp = document.getElementById('pan-number-input');
+      inp.value = fakePan;
+      inp.classList.add('ocr-fill');
+      document.getElementById('pan-ocr-badge').style.display = 'inline-flex';
+      toast('✅ PAN number auto-detected', 'success');
+    }, delay);
+  }
+  function resetPanUpload() {
+    panUploaded = false;
+    const idle    = document.getElementById('pan-upload-idle');
+    const scanning= document.getElementById('pan-upload-scanning');
+    const done    = document.getElementById('pan-upload-done');
+    const area    = document.getElementById('pan-upload-area');
+    done.style.display = 'none';
+    scanning.style.display = 'none';
+    idle.style.display = 'flex';
+    area.style.background = '#FFFBEB';
+    area.style.borderColor = '#D97706';
+    const inp = document.getElementById('pan-number-input');
+    inp.value = '';
+    inp.classList.remove('ocr-fill');
+    document.getElementById('pan-ocr-badge').style.display = 'none';
+  }
+  function savePAN() {
+    if (!panUploaded) { toast('Please upload PAN card first', 'error'); return; }
+    const num = document.getElementById('pan-number-input').value.trim();
+    if (!num || num.length < 9) { toast('Enter valid 9-digit PAN number', 'error'); return; }
+    closePanSheet();
+    document.getElementById('pan-summary-num').textContent = num;
+    document.getElementById('pan-section').style.display = 'flex';
+    document.getElementById('pan-summary').classList.add('visible');
+    toast('✅ PAN verified & saved', 'success');
+    updateProgress(4);
+  }
+  function handleInvRowClick() {
+    const tog = document.getElementById('inv-toggle');
+    if (tog.classList.contains('on')) { openInvSheet(); }
+    else { tog.classList.add('on'); document.getElementById('inv-row-sub').textContent = 'Tap to view or edit details'; openInvSheet(); }
+  }
+  function handleInvToggleClick() {
+    const tog = document.getElementById('inv-toggle');
+    if (tog.classList.contains('on')) {
+      openInvSheet(); // already ON — reopen sheet
+    } else {
+      tog.classList.add('on');
+      document.getElementById('inv-row-sub').textContent = 'Tap to view or edit details';
+      openInvSheet();
+    }
+  }
+  function openInvSheet() {
+    document.getElementById('inv-sheet').classList.add('open');
+    document.getElementById('inv-sheet-overlay').classList.add('open');
+  }
+  function closeInvSheet() {
+    document.getElementById('inv-sheet').classList.remove('open');
+    document.getElementById('inv-sheet-overlay').classList.remove('open');
+  }
+  function saveInv() {
+    const company = document.getElementById('inv-company').value.trim();
+    const role    = document.getElementById('inv-role').value;
+    if (!company) { toast('Enter company name', 'error'); return; }
+    closeInvSheet();
+    document.getElementById('inv-summary-name').textContent = company;
+    document.getElementById('inv-summary-role').textContent = role || 'Investment Co.';
+    document.getElementById('inv-summary').classList.add('visible');
+    updateProgress(4);
+    toast('✅ Investment co. details saved', 'success');
+  }
+  function removeInv() {
+    document.getElementById('inv-toggle').classList.remove('on');
+    document.getElementById('inv-summary').classList.remove('visible');
+    document.getElementById('inv-row-sub').textContent = 'Director / board member role';
+    document.getElementById('inv-company').value = '';
+    document.getElementById('inv-role').value = '';
+    document.getElementById('inv-share').value = '';
+    closeInvSheet();
+  }
+  function toggleInv(tog) { handleInvToggleClick(); }
+  function markQRScanned() {
+    document.getElementById('qr-txt').textContent = '✅ QR Scanned';
+    const bn = document.getElementById('bank-name');
+    const an = document.getElementById('acc-no');
+    bn.value = 'NIC Asia Bank';
+    bn.classList.add('prefilled');
+    an.value = '2203010012345600';
+    if (!an.classList.contains('prefilled')) an.classList.replace('readonly','prefilled');
+    const card = document.getElementById('bank-card-display');
+    if (card) { card.style.display = 'block'; card.style.animation = 'popIn .4s cubic-bezier(.34,1.56,.64,1)'; }
+    toast('🏦 Bank account linked!', 'success');
+    updateProgress(4);
+  }
+
+  /* ── Screen 5 toggles ── */
+  document.addEventListener('click', e => {
+    if (e.target.closest('#screen-5 .toggle')) {
+      setTimeout(() => updateProgress(5), 50);
+    }
+  });
+
+  /* ── Viewport scaling — keeps phone fully visible at any window size ── */
+  function scaleToFit() {
+    const scaler = document.getElementById('scaler');
+    const phoneH = 844;
+    const phoneW = 390 + 28 + 24; // phone + gap + dots
+    const padH = 32, padW = 32;
+    const scaleH = (window.innerHeight - padH) / phoneH;
+    const scaleW = (window.innerWidth  - padW) / phoneW;
+    const s = Math.min(scaleH, scaleW, 1);
+    scaler.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', scaleToFit);
+
+  /* ── Init ── */
+  window.addEventListener('DOMContentLoaded', () => {
+    scaleToFit();
+    [1,2,3,4,5].forEach(n => {
+      bindScreenListeners(n);
+      updateProgress(n);
+      renderSteps(n);
+    });
+    initSigCanvas();
+    // Remove error class on input
+    document.querySelectorAll('.field-input').forEach(el => {
+      el.addEventListener('input', () => el.classList.remove('error'));
+    });
+  });
+</script>
+</body>
+</html>
