@@ -1337,24 +1337,21 @@
         </div>
       </div>
 
-      <!-- Contact -->
+      <!-- NID & Documents -->
       <div class="card">
-        <div class="card-label">Contact Details</div>
-        <div class="field-row">
-          <div class="field-group" style="flex: 0 0 84px">
-            <div class="field-label">Code</div>
-            <select class="field-input" style="padding:10px 6px;padding-right:24px">
-              <option>🇳🇵 +977</option><option>🇮🇳 +91</option><option>🇺🇸 +1</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <div class="field-label">Mobile Number *</div>
-            <input class="field-input prefilled" value="9813456789" type="tel" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
-          </div>
+        <div class="card-label">NID & Documents</div>
+        <div class="field-group" style="margin-bottom:10px">
+          <div class="field-label">National ID (NID) Number *</div>
+          <input class="field-input" id="nid-number-s1" style="margin-top:4px" placeholder="National ID as issued" />
         </div>
-        <div style="margin-top:8px">
-          <div class="field-label">Email Address *</div>
-          <input class="field-input" style="margin-top:4px" placeholder="name@domain.com" />
+        <div class="upload-area" id="nid-doc-s1" style="height:90px;padding:10px" onclick="uploadNIDS1(this)">
+          <div style="font-size:22px" id="nid-doc-s1-icon">🪪</div>
+          <div class="upload-title" id="nid-doc-s1-label">Upload National ID Card</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:1px" id="nid-doc-s1-hint">NID number will be auto-filled via OCR</div>
+          <div class="upload-actions" id="nid-upload-actions-s1" style="margin-top:5px">
+            <button class="upload-btn cam" onclick="event.stopPropagation();uploadNIDS1(document.getElementById('nid-doc-s1'))">📷 Camera</button>
+            <button class="upload-btn gal" onclick="event.stopPropagation();uploadNIDS1(document.getElementById('nid-doc-s1'))">📁 Gallery</button>
+          </div>
         </div>
       </div>
 
@@ -1362,159 +1359,47 @@
     </div>
 
     <div class="screen-footer">
-      <button class="btn-primary" onclick="if(validateScreen(1))go('selfie-a')">Continue →</button>
+      <button class="btn-primary" onclick="if(validateScreen(1))go('selfie')">Continue →</button>
     </div>
   </div>
 
-
   <!-- ══════════════════════════════════════════
-       SELFIE A — Pre-info
+       SCREEN — SELFIE
   ══════════════════════════════════════════ -->
-  <div class="screen" id="screen-selfie-a">
-    <div class="status-bar"><span>9:42</span><span>●●● ▲ 🔋</span></div>
+  <div class="screen" id="screen-selfie">
+    <div class="status-bar"><span>9:43</span><span>●●● ▲ 🔋</span></div>
     <div class="app-bar">
       <button class="back-btn" onclick="go(1)">←</button>
       <div class="title-block">
-        <div class="screen-title">Photo Verification</div>
-        <div class="screen-sub">Identity check</div>
+        <div class="screen-title">Take a Selfie</div>
+        <div class="screen-sub">Live photo for identity verification</div>
       </div>
     </div>
 
-    <div class="screen-body" style="gap:14px;justify-content:center">
+    <div class="screen-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px 18px;background:#0A1628">
 
-      <div style="text-align:center">
-        <div style="font-size:22px;font-weight:900;color:var(--navy);margin-bottom:6px">Verify your identity</div>
-        <div style="font-size:12px;color:var(--muted)">Please take a selfie to verify your documents.</div>
-      </div>
-
-      <!-- Do / Don't examples -->
-      <div style="display:flex;justify-content:center;gap:20px">
-        <div style="text-align:center">
-          <div style="width:72px;height:72px;border-radius:50%;background:#e2e8f0;margin:0 auto;overflow:hidden;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:32px">😊</div>
-          <div style="width:20px;height:20px;background:var(--green);border-radius:50%;margin:-10px auto 0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1">
-            <span style="color:#fff;font-size:11px;font-weight:900">✓</span>
-          </div>
-        </div>
-        <div style="text-align:center">
-          <div style="width:72px;height:72px;border-radius:50%;background:#e2e8f0;margin:0 auto;overflow:hidden;border:3px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:32px">🧢</div>
-          <div style="width:20px;height:20px;background:var(--red);border-radius:50%;margin:-10px auto 0;display:flex;align-items:center;justify-content:center;position:relative;z-index:1">
-            <span style="color:#fff;font-size:11px;font-weight:900">✕</span>
-          </div>
-        </div>
-      </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted)">Make sure your face is fully visible.</div>
-
-      <!-- Why section -->
-      <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:13px 15px;box-shadow:var(--card-sh)">
-        <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:7px;letter-spacing:-.1px">Why are we asking this?</div>
-        <div style="display:flex;gap:10px;align-items:flex-start">
-          <div style="width:28px;height:28px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">🔒</div>
-          <span style="font-size:11px;color:var(--muted);line-height:1.6;font-weight:500;padding-top:5px">To confirm it's really you and keep your account secure.</span>
-        </div>
-      </div>
-
-      <!-- Tips -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
-          💡 Good lighting<br/><span style="color:var(--muted);font-weight:400">on your face</span>
-        </div>
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
-          🚫 No sunglasses<br/><span style="color:var(--muted);font-weight:400">or face cover</span>
-        </div>
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
-          📱 Hold at eye level<br/><span style="color:var(--muted);font-weight:400">face camera</span>
-        </div>
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:10px;color:var(--mid);text-align:center;font-weight:600;box-shadow:var(--input-sh)">
-          🤳 Look directly<br/><span style="color:var(--muted);font-weight:400">at camera</span>
-        </div>
-      </div>
-
-      <!-- Privacy note -->
-      <div style="display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:10px 13px;box-shadow:var(--input-sh)">
-        <div style="width:28px;height:28px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">🔐</div>
-        <span style="font-size:10px;color:var(--muted);font-weight:500;line-height:1.5">Your selfie is encrypted and used only for identity verification.</span>
-      </div>
-
-    </div>
-
-    <div class="screen-footer">
-      <button class="btn-primary" onclick="go('selfie-b')" style="background:linear-gradient(135deg,#DC2626,#991B1B);box-shadow:0 8px 22px rgba(220,38,38,.38)">
-        Proceed to Verification
-      </button>
-    </div>
-  </div>
-
-
-  <!-- ══════════════════════════════════════════
-       SELFIE B — Camera view
-  ══════════════════════════════════════════ -->
-  <div class="screen" id="screen-selfie-b" style="background:#1a1a1a">
-    <div class="status-bar" style="background:#1a1a1a;color:#fff"><span>9:42</span><span>●●● ▲ 🔋</span></div>
-
-    <!-- Top bar -->
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px;background:#1a1a1a;flex-shrink:0">
-      <button onclick="go('selfie-a')" style="background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer">←</button>
-      <button style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:5px">
-        🎧 Support
-      </button>
-    </div>
-
-    <!-- Title + countdown -->
-    <div style="text-align:center;color:#fff;flex-shrink:0;padding:0 20px 12px">
-      <div style="font-size:17px;font-weight:800">Take a selfie</div>
-      <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:3px" id="selfie-status-txt">Position your face in the frame</div>
-    </div>
-
-    <!-- Camera area -->
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#2a2a2a;min-height:0">
-      <!-- Simulated camera bg -->
-      <div style="position:absolute;inset:0;background:linear-gradient(160deg,#3a3530,#2a2520);display:flex;align-items:center;justify-content:center;font-size:80px;opacity:.3">🏠</div>
-
-      <!-- Oval guide -->
-      <div id="selfie-oval" class="selfie-pulse" style="
-        width:200px;height:260px; border-radius:50%;
-        border:3px solid rgba(255,255,255,.7);
-        position:relative;z-index:2;
-        display:flex;align-items:center;justify-content:center;
-        transition:border-color .5s,box-shadow .5s;
-        box-shadow:0 0 0 9999px rgba(0,0,0,.5)
-      ">
-        <div style="font-size:56px;opacity:.4" id="selfie-face-hint">😶</div>
-
-        <!-- Countdown ring SVG overlay -->
-        <svg id="countdown-ring" viewBox="0 0 220 280" style="position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);pointer-events:none;transform:rotate(-90deg)">
-          <ellipse id="countdown-track" cx="110" cy="140" rx="107" ry="137" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3"/>
-          <ellipse id="countdown-fill"  cx="110" cy="140" rx="107" ry="137" fill="none" stroke="#60A5FA"  stroke-width="3" stroke-linecap="round"
-            style="stroke-dasharray:769;stroke-dashoffset:769;transition:stroke-dashoffset .9s linear"/>
+      <!-- Viewfinder + SVG ring overlay -->
+      <div style="position:relative;width:224px;height:274px;flex-shrink:0">
+        <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2" viewBox="0 0 224 274">
+          <ellipse cx="112" cy="137" rx="109" ry="134" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3.5"/>
+          <ellipse id="selfie-ring" cx="112" cy="137" rx="109" ry="134" fill="none" stroke="#3FB262" stroke-width="3.5"
+            stroke-dasharray="773" stroke-dashoffset="773" stroke-linecap="round"
+            transform="rotate(-90 112 137)" style="transition:stroke .3s"/>
         </svg>
+        <!-- Countdown badge -->
+        <div id="selfie-num" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;letter-spacing:.2px;white-space:nowrap">Detecting face…</div>
+        <!-- Oval face window -->
+        <div id="selfie-vf" style="width:224px;height:274px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.2);box-shadow:0 0 0 9999px rgba(0,0,0,.58)">
+          <div style="width:100%;height:100%;background:linear-gradient(160deg,#1a2d4a 0%,#0d1e35 100%);display:flex;align-items:center;justify-content:center;font-size:72px" id="selfie-vf-face">🙂</div>
+        </div>
       </div>
 
-      <!-- Countdown number badge -->
-      <div id="countdown-num" style="
-        position:absolute;bottom:14px;
-        background:rgba(0,0,0,.55);color:#fff;
-        font-size:13px;font-weight:800;
-        padding:5px 16px;border-radius:20px;
-        letter-spacing:.5px;backdrop-filter:blur(8px);
-        display:none;z-index:3;
-      "></div>
-    </div>
+      <!-- Guide text -->
+      <div id="selfie-guide" style="text-align:center">
+        <div style="color:#fff;font-size:13px;font-weight:700;letter-spacing:.1px">Position your face in the frame</div>
+        <div style="color:rgba(255,255,255,.5);font-size:10.5px;margin-top:4px">Ensure good lighting · Look straight ahead</div>
+      </div>
 
-    <!-- Bottom controls -->
-    <div style="padding:18px 20px 24px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;gap:24px;flex-shrink:0">
-      <div style="width:36px"></div>
-      <div id="capture-btn" onclick="captureSelfie()" style="
-        width:62px;height:62px;border-radius:50%;
-        background:#fff;border:4px solid rgba(255,255,255,.4);
-        cursor:pointer;display:flex;align-items:center;justify-content:center;
-        box-shadow:0 0 0 3px #1a1a1a,0 0 0 6px #fff;
-        font-size:22px;transition:opacity .2s;
-      ">📷</div>
-      <div onclick="alert('Flash toggled')" style="width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px">⚡</div>
-    </div>
-
-    <div style="text-align:center;padding-bottom:14px;font-size:10px;color:rgba(255,255,255,.3);flex-shrink:0">
-      Powered by <strong style="color:rgba(255,255,255,.5)">Broker61</strong>
     </div>
   </div>
 
@@ -1531,7 +1416,7 @@
       <button class="back-btn" onclick="go(1)">←</button>
       <div class="title-block">
         <div class="screen-title">Verify Identity</div>
-        <div class="screen-sub">Confirm OCR data — tap any field to edit</div>
+        <div class="screen-sub" style="color:#F97316">Confirm OCR data — tap any field to edit</div>
       </div>
       <div class="step-chip">2 / 5</div>
     </div>
@@ -1543,52 +1428,71 @@
 
     <div class="screen-body" style="gap:7px">
 
-      <div class="pill good">✅ Citizenship scanned — confirm or edit below</div>
 
-      <!-- Personal -->
-      <div class="card" style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">
-        <div class="card-label">Personal Information</div>
-        <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden">
 
-          <div class="field-group">
+      <!-- Identity tile — inline editable -->
+      <div class="card" id="identity-tile">
+        <!-- View mode -->
+        <div id="identity-view" style="display:flex;align-items:center;gap:12px">
+          <div style="width:42px;height:42px;border-radius:12px;background:#EDF1FA;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🪪</div>
+          <div style="flex:1;min-width:0">
+            <div id="summary-name" style="font-size:13.5px;font-weight:800;color:#0D1B2A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ram Bahadur Shrestha</div>
+            <div style="font-size:10.5px;color:#647389;margin-top:2px">Citizenship <span id="summary-cit" style="color:#0F2D6E;font-weight:700">34-01-76-12345</span></div>
+          </div>
+          <button onclick="switchIdentityEdit(true)" style="width:32px;height:32px;border-radius:8px;border:1.5px solid #E2E8F0;background:#F7F9FC;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">✏️</button>
+        </div>
+        <!-- Edit mode -->
+        <div id="identity-edit" style="display:none;flex-direction:column;gap:8px">
+          <div class="field-group" style="margin-bottom:0">
             <div class="field-label">Full Name *</div>
-            <input class="field-input ocr-fill" value="Ram Bahadur Shrestha" />
+            <input class="field-input ocr-fill" id="edit-full-name" value="Ram Bahadur Shrestha" oninput="document.getElementById('summary-name').textContent=this.value" />
+          </div>
+          <div class="field-group" style="margin-bottom:0">
+            <div class="field-label">Citizenship No *</div>
+            <input class="field-input ocr-fill" id="edit-cit-no" value="34-01-76-12345" oninput="document.getElementById('summary-cit').textContent=this.value" />
+          </div>
+          <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:2px">
+            <button onclick="switchIdentityEdit(false)" style="height:32px;padding:0 14px;border-radius:7px;border:1.5px solid #E2E8F0;background:#F7F9FC;font-size:11px;font-weight:700;color:#647389;cursor:pointer">Cancel</button>
+            <button onclick="saveIdentityEdit()" style="height:32px;padding:0 14px;border-radius:7px;border:none;background:#0F2D6E;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rest of Personal Information -->
+      <div class="card">
+        <div class="card-label">Personal Information</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="field-group">
+            <div class="field-label">Grand Father's Name *</div>
+            <input class="field-input ocr-fill" id="edit-grand-father" value="Lal Bahadur Shrestha" />
           </div>
           <div class="field-group">
             <div class="field-label">Father's Name *</div>
-            <input class="field-input ocr-fill" value="Hari Prasad Shrestha" />
+            <input class="field-input ocr-fill" id="edit-father" value="Hari Prasad Shrestha" />
           </div>
           <div class="field-group">
             <div class="field-label">Mother's Name *</div>
-            <input class="field-input" placeholder="Mother's name" />
+            <input class="field-input" id="edit-mother" placeholder="Mother's name" />
           </div>
-
           <div class="field-row">
             <div class="field-group">
               <div class="field-label">Date of Birth *</div>
               <div class="date-wrap">
-                <input class="field-input ocr-fill" type="date" value="1995-08-15" oninput="updateBs(this,'bs-dob')" />
+                <input class="field-input ocr-fill" id="edit-dob" type="date" value="1995-08-15" />
                 <span class="cal-icon">📅</span>
               </div>
-              <div class="bs-hint" id="bs-dob">≈ 2052 Bhadra 30 B.S.</div>
             </div>
             <div class="field-group" style="flex:0 0 90px">
               <div class="field-label">Gender *</div>
-              <select class="field-input ocr-fill">
+              <select class="field-input ocr-fill" id="edit-gender">
                 <option>Male</option><option>Female</option><option>Other</option>
               </select>
             </div>
           </div>
-
-          <div class="field-group">
-            <div class="field-label">Citizenship No *</div>
-            <input class="field-input ocr-fill" value="34-01-76-12345" />
-          </div>
-
           <div class="field-row">
             <div class="field-group">
               <div class="field-label">Issued District *</div>
-              <select class="field-input ocr-fill">
+              <select class="field-input ocr-fill" id="edit-issued-dist">
                 <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
                 <option>Pokhara</option><option>Chitwan</option><option>Butwal</option>
               </select>
@@ -1596,50 +1500,39 @@
             <div class="field-group">
               <div class="field-label">Issued Date *</div>
               <div class="date-wrap">
-                <input class="field-input ocr-fill" type="date" value="2018-03-20" oninput="updateBs(this,'bs-issued')" />
+                <input class="field-input ocr-fill" id="edit-issued-date" type="date" value="2018-03-20" />
                 <span class="cal-icon">📅</span>
               </div>
-              <div class="bs-hint" id="bs-issued">≈ 2074 Chaitra 7 B.S.</div>
             </div>
           </div>
-
         </div>
       </div>
 
-      <!-- Permanent Address — Country hidden (always Nepal) -->
+      <!-- Secondary No. + Marital Status -->
       <div class="card">
-        <div class="card-label">Permanent Address</div>
-        <div class="field-row">
-          <div class="field-group">
-            <div class="field-label">Province *</div>
-            <select class="field-input ocr-fill">
-              <option>Bagmati</option><option>Gandaki</option><option>Lumbini</option>
-              <option>Karnali</option><option>Sudurpashchim</option><option>Madhesh</option><option>Koshi</option>
-            </select>
+        <div class="card-label">Contact & Marital Status</div>
+
+        <!-- Secondary No. + Marital Status — 2 column row -->
+        <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">
+          <div class="field-group" style="flex:1;margin-bottom:0">
+            <div class="field-label">Secondary Phone No.</div>
+            <input class="field-input" id="secondary-phone" placeholder="Optional alternate number" type="tel" />
           </div>
-          <div class="field-group">
-            <div class="field-label">District *</div>
-            <select class="field-input ocr-fill">
-              <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
-            </select>
-          </div>
-        </div>
-        <div class="field-row" style="margin-top:6px">
-          <div class="field-group">
-            <div class="field-label">VDC / Municipality *</div>
-            <select class="field-input ocr-fill">
-              <option>Kathmandu Metropolitan</option><option>Lalitpur Metropolitan</option>
-              <option>Bhaktapur Municipality</option><option>Kirtipur Municipality</option>
-            </select>
-          </div>
-          <div class="field-group" style="flex:0 0 80px">
-            <div class="field-label">Ward No *</div>
-            <input class="field-input ocr-fill" value="12" type="number" />
+          <div style="flex:0 0 auto;display:flex;flex-direction:column;gap:4px">
+            <div class="field-label">Marital Status</div>
+            <div style="display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;background:var(--surface-alt,#F7F9FC);border:1.5px solid var(--border,#E2E8F0);border-radius:8px">
+              <span id="marital-lbl" style="font-size:10.5px;font-weight:700;color:var(--muted,#647389);white-space:nowrap">Single</span>
+              <div id="marital-toggle" onclick="toggleMarried()" style="width:40px;height:22px;border-radius:11px;background:#CBD5E1;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0">
+                <div id="marital-knob" style="width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);position:absolute;top:2px;left:2px;transition:left .2s"></div>
+              </div>
+            </div>
+            <div id="marital-sub" style="font-size:9px;color:var(--muted,#647389);text-align:center">Single</div>
           </div>
         </div>
+
       </div>
 
-      <div class="pill">🔵 Blue = OCR auto-filled. Tap to edit.</div>
+
 
     </div>
 
@@ -1661,8 +1554,8 @@
     <div class="app-bar">
       <button class="back-btn" onclick="go(2)">←</button>
       <div class="title-block">
-        <div class="screen-title">Address & Documents</div>
-        <div class="screen-sub">Current address · NID · Signature</div>
+        <div class="screen-title">Address</div>
+        <div class="screen-sub">Permanent &amp; current address</div>
       </div>
       <div class="step-chip">3 / 5</div>
     </div>
@@ -1672,144 +1565,76 @@
       <div class="progress-pct" id="pct-3">0% complete</div>
     </div>
 
-    <div class="screen-body">
+    <div class="screen-body" style="gap:7px">
 
-      <!-- Current address card -->
+      <!-- Permanent Address -->
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <div>
-            <div class="card-label" style="margin-bottom:0">Current Address</div>
-            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">Same as permanent address</div>
-          </div>
-          <div class="toggle on" id="same-addr-toggle" onclick="toggleCurrentAddr()"></div>
-        </div>
-
-        <div class="collapsible" id="current-addr-fields">
-          <!-- Country hidden — default Nepal; kept for JS toggle logic -->
-          <select id="addr-country" onchange="toggleOutsideNepal()" style="display:none">
-            <option value="np">Nepal</option><option value="other">Other</option>
-          </select>
-
-          <!-- Inside Nepal -->
-          <div id="inside-nepal-fields" style="display:flex;flex-direction:column;gap:8px">
-            <div class="field-row">
-              <div class="field-group">
-                <div class="field-label">Province *</div>
-                <select class="field-input" id="inside-province">
-                  <option>Bagmati</option><option>Gandaki</option><option>Lumbini</option>
-                  <option>Koshi</option><option>Madhesh</option><option>Karnali</option><option>Sudurpashchim</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <div class="field-label">District *</div>
-                <select class="field-input"><option>Kathmandu</option><option>Lalitpur</option><option>Pokhara</option></select>
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field-group">
-                <div class="field-label">VDC / Municipality *</div>
-                <select class="field-input">
-                  <option>Kathmandu Metropolitan</option><option>Lalitpur Metropolitan</option>
-                  <option>Bhaktapur Municipality</option><option>Kirtipur Municipality</option>
-                </select>
-              </div>
-              <div class="field-group" style="flex:0 0 80px">
-                <div class="field-label">Ward No *</div>
-                <input class="field-input" type="number" placeholder="1–35" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Outside Nepal -->
-          <div id="outside-nepal-fields" style="display:none;flex-direction:column;gap:8px">
-            <div class="field-row">
-              <div class="field-group">
-                <div class="field-label">City *</div>
-                <input class="field-input" placeholder="City name" />
-              </div>
-              <div class="field-group">
-                <div class="field-label">ZIP / Postal *</div>
-                <input class="field-input" placeholder="Postal code" />
-              </div>
+        <div class="card-label">Permanent Address</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">Province *</div>
+              <select class="field-input ocr-fill" id="perm-province">
+                <option>Bagmati</option><option>Gandaki</option><option>Lumbini</option>
+                <option>Koshi</option><option>Madhesh</option><option>Karnali</option><option>Sudurpashchim</option>
+              </select>
             </div>
             <div class="field-group">
-              <div class="field-label">Street Address *</div>
-              <input class="field-input" placeholder="House / street address" />
+              <div class="field-label">District *</div>
+              <select class="field-input ocr-fill" id="perm-district">
+                <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <div class="field-label">VDC / Municipality *</div>
+              <select class="field-input ocr-fill" id="perm-vdc">
+                <option>Kathmandu Metropolitan</option><option>Lalitpur Metropolitan</option>
+                <option>Bhaktapur Municipality</option><option>Kirtipur Municipality</option>
+              </select>
+            </div>
+            <div class="field-group" style="flex:0 0 80px">
+              <div class="field-label">Ward No *</div>
+              <input class="field-input ocr-fill" id="perm-ward" type="number" value="12" />
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Tole / Street Name</div>
+            <input class="field-input" id="perm-tole" placeholder="e.g. Dillibazar, New Road" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Current / Temporary Address -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div class="card-label" style="margin-bottom:0">Current Address</div>
+            <div id="curr-addr-hint" style="font-size:10px;color:var(--muted,#647389);margin-top:2px">Same as permanent address</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px">
+            <span id="same-addr-lbl" style="font-size:10.5px;font-weight:700;color:#0E7A54">Same</span>
+            <div id="same-addr-toggle" onclick="toggleCurrentAddr()" style="width:40px;height:22px;border-radius:11px;background:#0E7A54;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0">
+              <div id="same-addr-knob" style="width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);position:absolute;top:2px;left:20px;transition:left .2s"></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- NID Number -->
-      <div class="card">
-        <div class="card-label">NID & Documents</div>
-        <div class="field-group" style="margin-bottom:10px">
-          <div class="field-label">National ID (NID) Number *</div>
-          <input class="field-input" id="nid-number" style="margin-top:4px" placeholder="National ID as issued" />
-        </div>
-        <div class="upload-area" id="nid-doc" style="height:90px;padding:10px" onclick="uploadNID(this)">
-          <div style="font-size:22px" id="nid-doc-icon">🪪</div>
-          <div class="upload-title" id="nid-doc-label">Upload National ID Card</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:1px" id="nid-doc-hint">NID number will be auto-filled via OCR</div>
-          <div class="upload-actions" id="nid-upload-actions" style="margin-top:5px">
-            <button class="upload-btn cam">📷 Camera</button>
-            <button class="upload-btn gal">📁 Gallery</button>
+        <!-- Selected address summary — shown after map confirm -->
+        <div id="curr-addr-summary" style="display:none;align-items:center;gap:10px;margin-top:4px">
+          <div style="width:34px;height:34px;border-radius:10px;background:#EDF1FA;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">📍</div>
+          <div style="flex:1;min-width:0">
+            <div id="curr-addr-line1" style="font-size:12px;font-weight:700;color:#0D1B2A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            <div id="curr-addr-line2" style="font-size:10px;color:#647389;margin-top:1px"></div>
           </div>
+          <button onclick="openMapSheet()" style="font-size:11px;font-weight:700;color:#0F2D6E;background:#EDF1FA;border:1.5px solid rgba(15,45,110,.15);border-radius:7px;padding:5px 10px;cursor:pointer;white-space:nowrap">Change</button>
         </div>
       </div>
 
-      <!-- Signature -->
-      <div class="card" style="padding:12px">
-        <div class="card-label">Signature *</div>
-
-        <!-- Mode tabs -->
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <button class="sig-mode-btn active" id="sig-tab-draw"   onclick="setSigMode('draw')">✏️ Draw</button>
-          <button class="sig-mode-btn"        id="sig-tab-camera" onclick="setSigMode('camera')">📷 Camera</button>
-          <button class="sig-mode-btn"        id="sig-tab-upload" onclick="setSigMode('upload')">📁 Upload</button>
-        </div>
-
-        <!-- Draw panel -->
-        <div id="sig-panel-draw">
-          <div class="sig-canvas-wrap" id="sig-canvas-wrap">
-            <canvas id="sig-canvas" style="width:100%;height:82px"></canvas>
-            <div class="sig-placeholder">✏️ &nbsp;Sign here using your finger or mouse</div>
-          </div>
-          <div class="sig-actions" style="margin-top:6px">
-            <button class="sig-btn" onclick="clearSig()">✕ Clear</button>
-            <button class="sig-btn done-btn" onclick="saveSig()">Save ✓</button>
-          </div>
-        </div>
-
-        <!-- Camera panel -->
-        <div id="sig-panel-camera" style="display:none">
-          <div id="sig-camera-area" onclick="captureSigPhoto('camera')" style="
-            border:2px dashed #C8D7EC;border-radius:14px;background:#f8fafc;
-            height:100px;display:flex;flex-direction:column;align-items:center;
-            justify-content:center;gap:6px;cursor:pointer;transition:all .2s;
-          ">
-            <div style="font-size:28px" id="sig-cam-icon">📷</div>
-            <div style="font-size:12px;font-weight:700;color:var(--ink)" id="sig-cam-title">Open Camera</div>
-            <div style="font-size:10px;color:var(--muted);font-weight:500">Take a photo of your handwritten signature</div>
-          </div>
-        </div>
-
-        <!-- Upload panel -->
-        <div id="sig-panel-upload" style="display:none">
-          <div id="sig-upload-area" onclick="captureSigPhoto('upload')" style="
-            border:2px dashed #C8D7EC;border-radius:14px;background:#f8fafc;
-            height:100px;display:flex;flex-direction:column;align-items:center;
-            justify-content:center;gap:6px;cursor:pointer;transition:all .2s;
-          ">
-            <div style="font-size:28px" id="sig-upl-icon">📁</div>
-            <div style="font-size:12px;font-weight:700;color:var(--ink)" id="sig-upl-title">Choose from Gallery</div>
-            <div style="font-size:10px;color:var(--muted);font-weight:500">JPG / PNG — max 2 MB</div>
-          </div>
-        </div>
-
-      </div>
-      <!-- Hidden element for progress tracking -->
+      <!-- Hidden sig-pad kept for progress tracking compatibility -->
       <div id="sig-pad" style="display:none"></div>
+      <div id="sig-canvas-wrap" style="display:none"></div>
 
     </div>
 
@@ -1818,6 +1643,63 @@
     </div>
   </div>
 
+
+  <!-- ══ MAP ADDRESS PICKER SHEET ══ -->
+  <div class="nom-sheet-overlay" id="map-overlay" onclick="closeMapSheet()"></div>
+  <div class="nom-sheet" id="map-sheet" style="max-height:90%">
+    <div class="nom-sheet-handle"></div>
+    <div style="padding:12px 16px 8px;display:flex;align-items:center;gap:10px">
+      <button onclick="closeMapSheet()" style="width:28px;height:28px;border-radius:8px;border:1.5px solid #E2E8F0;background:#F7F9FC;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#647389;flex-shrink:0">←</button>
+      <div style="flex:1;position:relative">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none">🔍</span>
+        <input id="map-search-input" type="text" placeholder="Search address, area or landmark…"
+          oninput="onMapSearch(this.value)"
+          style="width:100%;height:38px;border-radius:10px;border:1.5px solid #D3D9E7;background:#F7F9FC;padding:0 10px 0 34px;font-size:12px;font-family:inherit;color:#0D1B2A;box-sizing:border-box;outline:none" />
+      </div>
+    </div>
+
+    <!-- Suggestions list -->
+    <div id="map-suggestions" style="padding:0 16px 6px;display:flex;flex-direction:column;gap:2px">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Simulated map -->
+    <div style="position:relative;margin:0 16px;border-radius:14px;overflow:hidden;flex-shrink:0;height:200px;background:#E8EFF8;border:1.5px solid #D3D9E7">
+      <!-- Grid lines to simulate map -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.25" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="mgrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="#7BA7D4" stroke-width="0.8"/></pattern></defs>
+        <rect width="100%" height="100%" fill="url(#mgrid)"/>
+        <line x1="0" y1="100" x2="100%" y2="100" stroke="#7BA7D4" stroke-width="1.2"/>
+        <line x1="160" y1="0" x2="160" y2="100%" stroke="#7BA7D4" stroke-width="1.2"/>
+        <rect x="60" y="60" width="60" height="30" rx="4" fill="#C8D9EC"/>
+        <rect x="140" y="40" width="80" height="40" rx="4" fill="#C8D9EC"/>
+        <rect x="20" y="120" width="100" height="50" rx="4" fill="#C8D9EC"/>
+        <rect x="200" y="110" width="70" height="35" rx="4" fill="#C8D9EC"/>
+        <rect x="60" y="150" width="45" height="30" rx="4" fill="#D4E3F0"/>
+      </svg>
+      <!-- Road lines -->
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.45" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,100 Q80,95 160,100 Q220,105 320,100" stroke="#fff" stroke-width="5" fill="none"/>
+        <path d="M160,0 Q158,80 160,100 Q162,150 160,200" stroke="#fff" stroke-width="5" fill="none"/>
+      </svg>
+      <!-- Pin -->
+      <div id="map-pin" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);font-size:28px;line-height:1;transition:opacity .3s">📍</div>
+      <!-- Location label -->
+      <div id="map-location-chip" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid #D3D9E7;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;color:#0D1B2A;white-space:nowrap;backdrop-filter:blur(4px);display:none"></div>
+    </div>
+
+    <!-- Use current location -->
+    <div style="padding:10px 16px 4px">
+      <button onclick="useCurrentLocation()" style="width:100%;height:38px;border-radius:10px;border:1.5px solid rgba(15,45,110,.2);background:#EDF1FA;color:#0F2D6E;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit">
+        <span style="font-size:16px">🎯</span> Use Current Location
+      </button>
+    </div>
+
+    <div class="nom-sheet-footer">
+      <button class="btn-secondary" onclick="closeMapSheet()" style="flex:0 0 80px">Cancel</button>
+      <button class="btn-primary" id="map-confirm-btn" onclick="confirmMapAddress()" disabled style="opacity:.5">Confirm Address</button>
+    </div>
+  </div>
 
   <!-- ══════════════════════════════════════════
        SCREEN 4 — Full Profile (tabbed)
@@ -1841,127 +1723,12 @@
 
     <div class="screen-body">
       <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('family')"><span class="tab-icon">👨‍👩‍👦</span>Family</button>
-        <button class="tab-btn" onclick="switchTab('occupation')"><span class="tab-icon">💼</span>Occupation</button>
+        <button class="tab-btn active" onclick="switchTab('occupation')"><span class="tab-icon">💼</span>Occupation</button>
         <button class="tab-btn" onclick="switchTab('bank')"><span class="tab-icon">🏦</span>Bank</button>
       </div>
 
-      <!-- ── FAMILY ── -->
-      <div class="tab-pane active" id="tab-family">
-
-        <!-- Grandfather full row -->
-        <div class="field-group">
-          <div class="field-label">Grandfather's Name *</div>
-          <input class="field-input" placeholder="Full name" />
-        </div>
-
-        <!-- Secondary No + Married status in one row -->
-        <div class="field-row" style="align-items:flex-end;gap:8px">
-          <div class="field-group">
-            <div class="field-label">Secondary No.</div>
-            <input class="field-input" placeholder="98XXXXXXXX" />
-          </div>
-          <div style="flex:0 0 auto;background:var(--white);border:1px solid var(--border);border-radius:11px;padding:7px 12px;display:flex;align-items:center;gap:10px;white-space:nowrap">
-            <div>
-              <div class="toggle-lbl" style="font-size:11px">Married</div>
-              <div style="font-size:9px;color:var(--muted)" id="marital-sub">Single</div>
-            </div>
-            <div class="toggle" id="marital-toggle" onclick="setMarital(this)"></div>
-            <input type="hidden" id="marital" value="single" />
-          </div>
-        </div>
-
-        <!-- Family member fields — show when Married ON -->
-        <div id="spouse-wrap" style="display:none;flex-direction:column;gap:0">
-
-          <!-- Section header -->
-          <div class="spouse-header">
-            <div class="spouse-header-icon">💑</div>
-            <div>
-              <div class="spouse-header-title">Spouse &amp; Family Details</div>
-              <div class="spouse-header-sub">Required for KYC compliance</div>
-            </div>
-          </div>
-
-          <div class="spouse-body">
-
-            <!-- Step 1: Upload citizenship first -->
-            <div class="upload-area" id="spouse-cit-upload" style="height:90px;padding:10px" onclick="markSpouseCit(this)">
-              <div style="font-size:22px">🪪</div>
-              <div class="upload-title" style="font-size:12px">Upload Spouse's Citizenship</div>
-              <div style="font-size:10px;color:var(--muted);margin-top:2px">Name &amp; family details will be auto-filled</div>
-              <div class="upload-actions" style="margin-top:6px">
-                <button class="upload-btn cam">📷 Camera</button>
-                <button class="upload-btn gal">📁 Gallery</button>
-              </div>
-            </div>
-
-            <!-- OCR scanning state -->
-            <div id="spouse-ocr-scanning" style="display:none;align-items:center;gap:10px;background:#F0F4FF;border:1px solid #C7D7FD;border-radius:12px;padding:12px 14px">
-              <div style="font-size:22px;animation:spin 1s linear infinite">⚙️</div>
-              <div>
-                <div style="font-size:12px;font-weight:700;color:var(--P)">Reading citizenship…</div>
-                <div style="font-size:10px;color:var(--muted);margin-top:2px">Extracting name &amp; family details via OCR</div>
-              </div>
-            </div>
-
-            <!-- Combined card — always visible -->
-            <div class="spouse-inlaw-card" id="spouse-ocr-fields" style="gap:10px">
-              <div class="field-group" style="margin:0">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-                  <div class="field-label" style="margin:0;color:var(--P);font-weight:800">💍 Spouse's Full Name <span style="color:var(--danger)">*</span></div>
-                  <span id="spouse-ocr-badge" style="display:none;font-size:9px;background:#DCFCE7;color:#166534;font-weight:700;padding:2px 8px;border-radius:20px">OCR ✓</span>
-                </div>
-                <input class="field-input" id="spouse-name" placeholder="Enter spouse's full name" />
-              </div>
-
-              <div style="height:1px;background:#FDE8C8;margin:0 -1px"></div>
-
-              <div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                  <div class="spouse-inlaw-label" style="padding:0;border:none;margin:0">🏠 In-Laws <span style="font-weight:500;text-transform:none;letter-spacing:0">(optional)</span></div>
-                  <span id="inlaw-ocr-badge" style="display:none;font-size:9px;background:#FEF9C3;color:#854D0E;font-weight:700;padding:2px 8px;border-radius:20px">OCR ✓</span>
-                </div>
-                <div class="spouse-grid">
-                  <div class="field-group" style="margin:0">
-                    <div class="field-label">Father-in-Law</div>
-                    <input class="field-input" id="father-inlaw" placeholder="Full name" />
-                  </div>
-                  <div class="field-group" style="margin:0">
-                    <div class="field-label">Mother-in-Law</div>
-                    <input class="field-input" id="mother-inlaw" placeholder="Full name" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <div class="toggle-row" id="nominee-toggle-row" style="cursor:pointer">
-          <div style="flex:1" onclick="handleNomineeRowClick()">
-            <div class="toggle-lbl">Add Nominee</div>
-            <div class="toggle-sub" id="nominee-row-sub">Designate a beneficiary</div>
-          </div>
-          <div class="toggle" id="nominee-toggle" onclick="handleNomineeToggleClick()"></div>
-        </div>
-
-        <!-- Nominee details — shown when toggle ON -->
-        <!-- Nominee saved summary (shown after sheet is saved) -->
-        <div class="nom-summary" id="nom-summary">
-          <div class="nom-summary-icon">🧑‍🤝‍🧑</div>
-          <div style="flex:1">
-            <div class="nom-summary-name" id="nom-summary-name">—</div>
-            <div class="nom-summary-rel" id="nom-summary-rel">Nominee</div>
-          </div>
-          <button class="nom-summary-edit" onclick="openNomSheet()">Edit</button>
-          <button class="nom-summary-edit" onclick="removeNominee()" style="background:rgba(240,72,62,.1);color:var(--danger);margin-left:4px">✕</button>
-        </div>
-
-      </div>
-
       <!-- ── OCCUPATION ── -->
-      <div class="tab-pane" id="tab-occupation">
+      <div class="tab-pane active" id="tab-occupation">
 
         <!-- Section header -->
         <div style="border-radius:16px;overflow:hidden;border:1.5px solid #C7D7FD;background:#F8FAFF;animation:spouseSlideIn .32s ease both">
@@ -2422,6 +2189,65 @@
     </div>
   </div>
 
+  <!-- ══ SPOUSE & FAMILY BOTTOM SHEET ══ -->
+  <div class="nom-sheet-overlay" id="spouse-overlay" onclick="closeSpouseSheet()"></div>
+  <div class="nom-sheet" id="spouse-sheet">
+    <div class="nom-sheet-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:20px">💍</span>
+        <div>
+          <div style="font-size:13px;font-weight:800;color:#0D1B2A">Spouse &amp; Family Details</div>
+          <div style="font-size:9.5px;color:#B8890A;font-weight:700;margin-top:1px">Required for KYC compliance</div>
+        </div>
+      </div>
+      <button onclick="closeSpouseSheet()" style="width:28px;height:28px;border-radius:8px;border:1.5px solid #E2E8F0;background:#F7F9FC;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#647389">✕</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0 16px;display:flex;flex-direction:column;gap:9px">
+
+      <!-- Spouse Citizenship Upload -->
+      <div id="spouse-cit-upload" onclick="uploadSpouseCit()" style="display:flex;align-items:center;gap:12px;padding:11px 13px;background:#F7F9FC;border:1.5px dashed #B0BDD0;border-radius:10px;cursor:pointer;transition:border-color .2s">
+        <div id="spouse-cit-icon" style="font-size:24px;flex-shrink:0">🪪</div>
+        <div style="flex:1;min-width:0">
+          <div id="spouse-cit-lbl" style="font-size:11.5px;font-weight:700;color:#0D1B2A">Upload Spouse's Citizenship</div>
+          <div id="spouse-cit-hint" style="font-size:9.5px;color:#647389;margin-top:1px">Name &amp; citizenship no. will be auto-filled via OCR</div>
+        </div>
+        <div id="spouse-cit-btns" style="display:flex;gap:5px;flex-shrink:0">
+          <button onclick="event.stopPropagation();uploadSpouseCit('cam')" style="width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(15,45,110,.15);background:#EDF1FA;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">📷</button>
+          <button onclick="event.stopPropagation();uploadSpouseCit('gal')" style="width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(14,122,84,.2);background:#E8F5EE;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">📁</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Spouse Full Name *</div>
+        <input class="field-input" id="spouse-name" placeholder="Auto-filled from citizenship" />
+      </div>
+      <div class="field-group">
+        <div class="field-label">Spouse Citizenship No. *</div>
+        <input class="field-input" id="spouse-cit-no" placeholder="Auto-filled from citizenship" />
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <div class="field-label">Father-in-Law Name</div>
+          <input class="field-input" id="father-in-law" placeholder="Name" />
+        </div>
+        <div class="field-group">
+          <div class="field-label">Mother-in-Law Name</div>
+          <input class="field-input" id="mother-in-law" placeholder="Name" />
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">No. of Children</div>
+        <input class="field-input" id="dependants" placeholder="e.g. 2" type="number" min="0" />
+      </div>
+      <div style="height:6px"></div>
+    </div>
+    <div class="nom-sheet-footer">
+      <button class="btn-secondary" onclick="closeSpouseSheet()" style="flex:0 0 80px">Cancel</button>
+      <button class="btn-primary" onclick="saveSpouseSheet()">Save Details</button>
+    </div>
+  </div>
+
   <!-- ══ INVESTMENT CO. BOTTOM SHEET ══ -->
   <div class="nom-sheet-overlay" id="inv-sheet-overlay" onclick="closeInvSheet()"></div>
   <div class="nom-sheet" id="inv-sheet">
@@ -2727,7 +2553,7 @@
         overlay.classList.remove('active');
         markUploaded();
         toast('✅ OCR complete — 14 fields extracted!', 'success');
-        setTimeout(() => go('selfie-a'), 700);
+        setTimeout(() => go('selfie'), 700);
       }, 1400);
     }, 2600);
   }
@@ -2864,6 +2690,83 @@
   /* ══════════════════════════════════════════════
      FORM VALIDATION
   ══════════════════════════════════════════════ */
+  /* ── Identity tile inline edit ── */
+  function switchIdentityEdit(on) {
+    document.getElementById('identity-view').style.display = on ? 'none' : 'flex';
+    document.getElementById('identity-edit').style.display = on ? 'flex' : 'none';
+    if (on) document.getElementById('edit-full-name').focus();
+  }
+  function saveIdentityEdit() {
+    const name = document.getElementById('edit-full-name').value.trim();
+    const cit  = document.getElementById('edit-cit-no').value.trim();
+    if (!name) { document.getElementById('edit-full-name').classList.add('error'); toast('⚠️ Full name is required', 'error'); return; }
+    if (!cit)  { document.getElementById('edit-cit-no').classList.add('error');   toast('⚠️ Citizenship number is required', 'error'); return; }
+    document.getElementById('summary-name').textContent = name;
+    document.getElementById('summary-cit').textContent  = cit;
+    switchIdentityEdit(false);
+    toast('✅ Identity details saved', 'success');
+  }
+
+  /* ── Marital status toggle ── */
+  function toggleMarried() {
+    const tog  = document.getElementById('marital-toggle');
+    const knob = document.getElementById('marital-knob');
+    const lbl  = document.getElementById('marital-lbl');
+    const sub  = document.getElementById('marital-sub');
+    const married = tog.dataset.married !== '1';
+    tog.dataset.married  = married ? '1' : '0';
+    tog.style.background = married ? '#0E7A54' : '#CBD5E1';
+    knob.style.left      = married ? '20px' : '2px';
+    lbl.textContent      = married ? 'Married' : 'Single';
+    lbl.style.color      = married ? '#0E7A54' : 'var(--muted,#647389)';
+    sub.textContent      = married ? 'Tap to edit details' : 'Single';
+    if (married) openSpouseSheet();
+  }
+  function openSpouseSheet() {
+    document.getElementById('spouse-overlay').classList.add('open');
+    document.getElementById('spouse-sheet').classList.add('open');
+    setTimeout(() => document.getElementById('spouse-name').focus(), 350);
+  }
+  function closeSpouseSheet() {
+    document.getElementById('spouse-overlay').classList.remove('open');
+    document.getElementById('spouse-sheet').classList.remove('open');
+  }
+  function uploadSpouseCit(src) {
+    const upload = document.getElementById('spouse-cit-upload');
+    if (upload.dataset.done) return;
+    document.getElementById('spouse-cit-icon').textContent = '⏳';
+    document.getElementById('spouse-cit-lbl').textContent  = 'Scanning citizenship…';
+    document.getElementById('spouse-cit-hint').textContent = 'Extracting details via OCR';
+    document.getElementById('spouse-cit-btns').style.display = 'none';
+    setTimeout(() => {
+      upload.dataset.done = '1';
+      upload.style.borderColor  = '#6EE7B7';
+      upload.style.borderStyle  = 'solid';
+      upload.style.background   = '#F0FDF4';
+      document.getElementById('spouse-cit-icon').textContent = '✅';
+      document.getElementById('spouse-cit-lbl').textContent  = 'Citizenship Uploaded';
+      document.getElementById('spouse-cit-hint').textContent = 'Details auto-filled from document';
+      const nameEl = document.getElementById('spouse-name');
+      const citEl  = document.getElementById('spouse-cit-no');
+      nameEl.value = 'Sunita Shrestha';
+      citEl.value  = '27-02-80-56789';
+      nameEl.classList.add('ocr-fill');
+      citEl.classList.add('ocr-fill');
+      nameEl.classList.remove('error');
+      citEl.classList.remove('error');
+      toast('✅ Spouse citizenship scanned', 'success');
+    }, 1400);
+  }
+  function saveSpouseSheet() {
+    const name = document.getElementById('spouse-name').value.trim();
+    const cit  = document.getElementById('spouse-cit-no').value.trim();
+    if (!name) { document.getElementById('spouse-name').classList.add('error'); toast('⚠️ Spouse full name is required', 'error'); return; }
+    if (!cit)  { document.getElementById('spouse-cit-no').classList.add('error'); toast('⚠️ Spouse citizenship number is required', 'error'); return; }
+    document.getElementById('marital-sub').textContent = name;
+    closeSpouseSheet();
+    toast('✅ Spouse details saved', 'success');
+  }
+
   function validateScreen(n) {
     const errors = [];
     if (n === 1) {
@@ -2871,19 +2774,22 @@
         errors.push({ msg: 'Please upload the front side of your Citizenship card' });
       else if (!document.getElementById('upload-area-back').classList.contains('done'))
         errors.push({ msg: 'Please upload the back side of your Citizenship card' });
-      const email = document.querySelector('#screen-1 input[placeholder="name@domain.com"]');
-      if (email && !email.value) { email.classList.add('error'); errors.push({ msg: 'Email address is required' }); }
-      else if (email && !/\S+@\S+\.\S+/.test(email.value)) { email.classList.add('error'); errors.push({ msg: 'Enter a valid email address' }); }
+      const nidS1 = document.getElementById('nid-number-s1');
+      if (nidS1 && !nidS1.value.trim()) { nidS1.classList.add('error'); errors.push({ msg: 'National ID (NID) number is required' }); }
     }
     if (n === 2) {
-      const mother = document.querySelector('#screen-2 input[placeholder="Mother\'s name"]');
+      const mother = document.getElementById('edit-mother');
       if (mother && !mother.value.trim()) { mother.classList.add('error'); errors.push({ msg: "Mother's name is required" }); }
+      if (document.getElementById('marital-toggle').dataset.married === '1') {
+        const spouseName = document.getElementById('spouse-name');
+        if (!spouseName.value.trim()) { spouseName.classList.add('error'); errors.push({ msg: "Spouse's full name is required" }); }
+        const spouseCit = document.getElementById('spouse-cit-no');
+        if (!spouseCit.value.trim()) { spouseCit.classList.add('error'); errors.push({ msg: "Spouse's citizenship number is required" }); }
+      }
     }
     if (n === 3) {
-      const nid = document.querySelector('#screen-3 input[placeholder="National ID as issued"]');
-      if (nid && !nid.value.trim()) { nid.classList.add('error'); errors.push({ msg: 'NID number is required' }); }
-      if (!document.getElementById('sig-canvas-wrap').classList.contains('has-sig'))
-        errors.push({ msg: 'Please draw and save your signature' });
+      const permWard = document.getElementById('perm-ward');
+      if (permWard && !permWard.value.trim()) { permWard.classList.add('error'); errors.push({ msg: 'Permanent address ward number is required' }); }
     }
     if (errors.length) { toast('⚠️ ' + errors[0].msg, 'error'); return false; }
     return true;
@@ -2907,6 +2813,10 @@
       d.classList.toggle('active', i + 1 === n);
     });
 
+    if (n === 'selfie') {
+      setTimeout(startSelfieAuto, 500);
+    }
+
     if (typeof n === 'number') {
       updateProgress(n);
       renderSteps(n);
@@ -2915,12 +2825,6 @@
       }
     }
 
-    // Auto-start selfie countdown when entering camera screen
-    if (n === 'selfie-b') {
-      setTimeout(startSelfieCountdown, 600); // brief delay for screen entrance
-    } else {
-      clearTimeout(selfieTimer); // cancel if user navigates away
-    }
   }
 
   /* ══════════════════════════════════════════════
@@ -2929,7 +2833,7 @@
   const FIELDS = {
     1: [
       { id: 'upload-area', type: 'upload' },
-      { sel: '#screen-1 input[placeholder="name@domain.com"]', type: 'text' },
+      { sel: '#nid-number-s1',   type: 'text', val: '1234-5678-9012' },
     ],
     2: [
       { sel: '#screen-2 input[value="Ram Bahadur Shrestha"]', type: 'prefilled' },
@@ -3044,67 +2948,63 @@
   }
 
   /* ── Selfie flow ── */
-  let selfieTimer = null;
+  /* ── Selfie auto-capture ── */
+  let selfieRaf = null;
+  function startSelfieAuto() {
+    cancelAnimationFrame(selfieRaf);
+    const PERIMETER = 773;
+    const DETECT_MS = 800;   // face detect delay
+    const CAPTURE_MS = 2000; // ring fill duration
 
-  function startSelfieCountdown() {
-    // Reset state
-    clearTimeout(selfieTimer);
-    const oval     = document.getElementById('selfie-oval');
-    const fill     = document.getElementById('countdown-fill');
-    const numBadge = document.getElementById('countdown-num');
-    const statusTxt= document.getElementById('selfie-status-txt');
-    const face     = document.getElementById('selfie-face-hint');
-    const PERIMETER = 769; // approximate ellipse perimeter px
+    const ring  = document.getElementById('selfie-ring');
+    const face  = document.getElementById('selfie-vf-face');
+    const vf    = document.getElementById('selfie-vf');
+    const guide = document.getElementById('selfie-guide');
+    const num   = document.getElementById('selfie-num');
 
-    oval.style.borderColor = 'rgba(255,255,255,.7)';
-    oval.style.boxShadow   = '0 0 0 9999px rgba(0,0,0,.5)';
-    face.textContent       = '😶';
-    fill.style.strokeDashoffset = PERIMETER;
-    fill.style.stroke           = '#60A5FA';
-    numBadge.style.display = 'block';
-    numBadge.textContent   = 'Detecting face…';
-    statusTxt.textContent  = 'Position your face in the frame';
+    // Reset
+    ring.style.strokeDashoffset = PERIMETER;
+    ring.style.stroke = '#3FB262';
+    vf.style.borderColor  = 'rgba(255,255,255,.2)';
+    vf.style.boxShadow    = '0 0 0 9999px rgba(0,0,0,.58)';
+    face.textContent = '🙂';
+    num.textContent  = 'Detecting face…';
+    guide.innerHTML  = '<div style="color:#fff;font-size:13px;font-weight:700">Position your face in the frame</div><div style="color:rgba(255,255,255,.5);font-size:10.5px;margin-top:4px">Ensure good lighting · Look straight ahead</div>';
 
-    // Step 1 — face detected at 2s
-    selfieTimer = setTimeout(() => {
-      oval.style.borderColor = '#3FB262';
-      oval.style.boxShadow   = '0 0 0 9999px rgba(0,0,0,.5), 0 0 22px rgba(63,178,98,.55)';
-      fill.style.stroke      = '#3FB262';
-      face.textContent       = '😊';
-      statusTxt.textContent  = 'Face detected — hold still';
+    // Phase 1 — face detected
+    setTimeout(() => {
+      face.textContent = '😊';
+      vf.style.borderColor = '#3FB262';
+      vf.style.boxShadow   = '0 0 0 9999px rgba(0,0,0,.58), 0 0 24px rgba(63,178,98,.5)';
+      guide.innerHTML = '<div style="color:#3FB262;font-size:13px;font-weight:700">Face detected — hold still</div><div style="color:rgba(255,255,255,.5);font-size:10.5px;margin-top:4px">Auto-capturing in 2 seconds…</div>';
 
-      // Animate ring filling over 3 seconds
-      let remaining = 3;
-      fill.style.strokeDashoffset = PERIMETER * (remaining / 5); // already 2s gone
-      numBadge.textContent = `Capturing in ${remaining}…`;
+      // Phase 2 — animate ring over 2 seconds
+      const start = performance.now();
+      let lastSec = -1;
+      function animRing(now) {
+        const elapsed  = Math.min(now - start, CAPTURE_MS);
+        const progress = elapsed / CAPTURE_MS;
+        ring.style.strokeDashoffset = PERIMETER * (1 - progress);
 
-      const tick = setInterval(() => {
-        remaining--;
-        const elapsed = 5 - remaining; // total elapsed (2 already done)
-        fill.style.strokeDashoffset = PERIMETER * (1 - elapsed / 5);
-        if (remaining > 0) {
-          numBadge.textContent = `Capturing in ${remaining}…`;
-        } else {
-          clearInterval(tick);
-          numBadge.textContent = '📸 Captured!';
-          fill.style.stroke    = '#fff';
-          setTimeout(() => captureSelfie(), 400);
+        const remaining = Math.ceil((CAPTURE_MS - elapsed) / 1000);
+        if (remaining !== lastSec) {
+          lastSec = remaining;
+          num.textContent = remaining > 0 ? `Capturing in ${remaining}…` : '📸 Captured!';
         }
-      }, 1000);
 
-    }, 2000);
-  }
-
-  function detectFace() {} // kept for compatibility — auto-detection handles it
-
-  function captureSelfie() {
-    document.getElementById('countdown-num').style.display = 'none';
-    go(2);
-  }
-
-  function retakeSelfie() {
-    clearTimeout(selfieTimer);
-    go('selfie-b');
+        if (elapsed < CAPTURE_MS) {
+          selfieRaf = requestAnimationFrame(animRing);
+        } else {
+          // Done
+          face.textContent = '📸';
+          ring.style.stroke = '#fff';
+          guide.innerHTML = '<div style="color:#fff;font-size:13px;font-weight:700">✅ Selfie captured!</div>';
+          toast('✅ Selfie captured', 'success');
+          setTimeout(() => go(2), 700);
+        }
+      }
+      selfieRaf = requestAnimationFrame(animRing);
+    }, DETECT_MS);
   }
 
   /* ── Screen 1 ── */
@@ -3145,6 +3045,27 @@
     }, 2200);
   }
 
+  /* ── NID upload (screen-1) → auto-fill NID number ── */
+  function uploadNIDS1(el) {
+    if (el.classList.contains('done')) return;
+    document.getElementById('nid-doc-s1-icon').textContent = '⏳';
+    document.getElementById('nid-doc-s1-label').textContent = 'Scanning NID…';
+    document.getElementById('nid-doc-s1-hint').textContent = 'Extracting National ID number via OCR';
+    document.getElementById('nid-upload-actions-s1').style.display = 'none';
+    setTimeout(() => {
+      const nidInput = document.getElementById('nid-number-s1');
+      nidInput.value = '1234-5678-9012';
+      nidInput.classList.add('ocr-fill');
+      nidInput.classList.remove('error');
+      el.classList.add('done');
+      document.getElementById('nid-doc-s1-icon').textContent = '✅';
+      document.getElementById('nid-doc-s1-label').textContent = 'NID Card Uploaded';
+      document.getElementById('nid-doc-s1-hint').textContent = 'NID No. auto-filled from document';
+      toast('✅ NID scanned — number auto-filled', 'success');
+      updateProgress(1);
+    }, 1400);
+  }
+
   /* ── NID upload → auto-fill NID number ── */
   function uploadNID(el) {
     if (el.classList.contains('done')) return;
@@ -3178,16 +3099,122 @@
 
   /* ── Screen 3 ── */
   function toggleCurrentAddr() {
-    const tog = document.getElementById('same-addr-toggle');
-    const fields = document.getElementById('current-addr-fields');
-    tog.classList.toggle('on');
-    fields.classList.toggle('open');
-    updateProgress(3);
+    const tog  = document.getElementById('same-addr-toggle');
+    const knob = document.getElementById('same-addr-knob');
+    const lbl  = document.getElementById('same-addr-lbl');
+    const hint = document.getElementById('curr-addr-hint');
+    const isSame = tog.dataset.same !== '0';
+    if (isSame) {
+      // Switching to Different — open map picker
+      tog.dataset.same     = '0';
+      tog.style.background = '#CBD5E1';
+      knob.style.left      = '2px';
+      lbl.textContent      = 'Different';
+      lbl.style.color      = '#647389';
+      hint.textContent     = 'Tap to set current address';
+      openMapSheet();
+    } else {
+      // Switching back to Same — clear selection
+      tog.dataset.same     = '1';
+      tog.style.background = '#0E7A54';
+      knob.style.left      = '20px';
+      lbl.textContent      = 'Same';
+      lbl.style.color      = '#0E7A54';
+      hint.textContent     = 'Same as permanent address';
+      document.getElementById('curr-addr-summary').style.display = 'none';
+      updateProgress(3);
+    }
   }
-  function toggleOutsideNepal() {
-    const val = document.getElementById('addr-country').value;
-    document.getElementById('inside-nepal-fields').style.display  = val === 'np' ? 'flex' : 'none';
-    document.getElementById('outside-nepal-fields').style.display = val !== 'np' ? 'flex' : 'none';
+
+  /* ── Map address picker ── */
+  const MAP_SUGGESTIONS = [
+    { label: 'Thamel, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 16' },
+    { label: 'New Road, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 23' },
+    { label: 'Lazimpat, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 2' },
+    { label: 'Patan Durbar Square, Lalitpur', sub: 'Lalitpur Metropolitan · Ward 18' },
+    { label: 'Bhaktapur Durbar Square', sub: 'Bhaktapur Municipality · Ward 1' },
+    { label: 'Boudha, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 6' },
+    { label: 'Chabahil, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 7' },
+    { label: 'Baluwatar, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 4' },
+    { label: 'Kirtipur Municipality', sub: 'Kirtipur · Ward 5' },
+    { label: 'Dillibazar, Kathmandu', sub: 'Kathmandu Metropolitan · Ward 3' },
+  ];
+  let selectedMapAddr = null;
+
+  function openMapSheet() {
+    document.getElementById('map-search-input').value = '';
+    document.getElementById('map-suggestions').innerHTML = '';
+    document.getElementById('map-location-chip').style.display = 'none';
+    document.getElementById('map-confirm-btn').disabled = true;
+    document.getElementById('map-confirm-btn').style.opacity = '.5';
+    selectedMapAddr = null;
+    document.getElementById('map-overlay').classList.add('open');
+    document.getElementById('map-sheet').classList.add('open');
+    setTimeout(() => document.getElementById('map-search-input').focus(), 380);
+  }
+  function closeMapSheet() {
+    document.getElementById('map-overlay').classList.remove('open');
+    document.getElementById('map-sheet').classList.remove('open');
+    // If closed without confirming and no address selected, revert toggle
+    if (!selectedMapAddr) {
+      const tog  = document.getElementById('same-addr-toggle');
+      const knob = document.getElementById('same-addr-knob');
+      const lbl  = document.getElementById('same-addr-lbl');
+      const hint = document.getElementById('curr-addr-hint');
+      tog.dataset.same     = '1';
+      tog.style.background = '#0E7A54';
+      knob.style.left      = '20px';
+      lbl.textContent      = 'Same';
+      lbl.style.color      = '#0E7A54';
+      hint.textContent     = 'Same as permanent address';
+    }
+  }
+  function onMapSearch(val) {
+    const box = document.getElementById('map-suggestions');
+    if (!val.trim()) { box.innerHTML = ''; return; }
+    const matches = MAP_SUGGESTIONS.filter(s =>
+      s.label.toLowerCase().includes(val.toLowerCase()) ||
+      s.sub.toLowerCase().includes(val.toLowerCase())
+    );
+    box.innerHTML = matches.slice(0, 4).map(s => `
+      <div onclick='selectMapAddr(${JSON.stringify(s)})' style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;background:#F7F9FC;border:1px solid #E8EDF5" onmouseover="this.style.background='#EDF1FA'" onmouseout="this.style.background='#F7F9FC'">
+        <span style="font-size:16px;flex-shrink:0">📍</span>
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:#0D1B2A">${s.label}</div>
+          <div style="font-size:9.5px;color:#647389;margin-top:1px">${s.sub}</div>
+        </div>
+      </div>`).join('');
+    if (!matches.length) box.innerHTML = `<div style="font-size:11px;color:#647389;padding:8px 10px">No results — try a different name</div>`;
+  }
+  function selectMapAddr(addr) {
+    selectedMapAddr = addr;
+    document.getElementById('map-search-input').value = addr.label;
+    document.getElementById('map-suggestions').innerHTML = '';
+    document.getElementById('map-location-chip').textContent = addr.label;
+    document.getElementById('map-location-chip').style.display = 'block';
+    document.getElementById('map-confirm-btn').disabled = false;
+    document.getElementById('map-confirm-btn').style.opacity = '1';
+  }
+  function useCurrentLocation() {
+    const addr = { label: 'Current Location · Kathmandu', sub: 'Kathmandu Metropolitan · Ward 12' };
+    document.getElementById('map-search-input').value = addr.label;
+    document.getElementById('map-suggestions').innerHTML = '';
+    document.getElementById('map-location-chip').textContent = addr.label;
+    document.getElementById('map-location-chip').style.display = 'block';
+    document.getElementById('map-confirm-btn').disabled = false;
+    document.getElementById('map-confirm-btn').style.opacity = '1';
+    selectedMapAddr = addr;
+    toast('📍 Location detected', 'success');
+  }
+  function confirmMapAddress() {
+    if (!selectedMapAddr) return;
+    document.getElementById('curr-addr-line1').textContent = selectedMapAddr.label;
+    document.getElementById('curr-addr-line2').textContent = selectedMapAddr.sub;
+    document.getElementById('curr-addr-summary').style.display = 'flex';
+    document.getElementById('curr-addr-hint').textContent = 'Address selected from map';
+    closeMapSheet();
+    toast('✅ Current address saved', 'success');
+    updateProgress(3);
   }
   function markSigned() {
     const p = document.getElementById('sig-pad');
