@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FoneInvest — Home</title>
+  <style>
+    :root {
+      --P:      #0F2D6E;
+      --Pd:     #091F52;
+      --Pl:     #EDF1FA;
+      --gold:   #B8890A;
+      --gold-l: #FBF4DC;
+      --ink:    #070D1C;
+      --muted:  #647389;
+      --bg:     #EFF1F6;
+      --surface:#FFFFFF;
+      --border: #D3D9E7;
+      --success:#0E7A54;
+      --danger: #B91C1C;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    body {
+      background: #0d1117;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .phone {
+      width: 375px;
+      height: 812px;
+      background: var(--bg);
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+      flex-shrink: 0;
+    }
+
+    .phone-inner { width:100%; height:100%; display:flex; flex-direction:column; overflow:hidden; }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      background: var(--Pd);
+      padding: 10px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(255,255,255,.75);
+      font-weight: 700;
+      flex-shrink: 0;
+      letter-spacing: .2px;
+    }
+
+    /* ── Scroll Body ── */
+    .scroll-body { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:64px; }
+    .scroll-body::-webkit-scrollbar { display:none; }
+
+    /* ── Hero ── */
+    .hero { background: var(--P); padding: 12px 16px 24px; }
+
+    .app-bar-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+
+    .brand { display:flex; align-items:center; gap:9px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--gold);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 20px;
+    }
+    .brand-name { font-size:17px; font-weight:900; color:#fff; letter-spacing:-.4px; }
+    .brand-sub { font-size:8.5px; color:rgba(255,255,255,.45); font-weight:600; letter-spacing:.4px; text-transform:uppercase; margin-top:1px; }
+
+    .hero-right { display:flex; align-items:center; gap:9px; }
+    .icon-btn {
+      width:36px; height:36px; border-radius:11px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+      display:flex; align-items:center; justify-content:center;
+      font-size:17px; cursor:pointer; position:relative;
+    }
+    .notif-dot {
+      position:absolute; top:7px; right:7px;
+      width:7px; height:7px; border-radius:50%;
+      background:#EF4444; border:2px solid var(--P);
+    }
+    .avatar {
+      width:38px; height:38px; border-radius:12px;
+      background: var(--gold);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; font-weight:900; color:#fff;
+      border:2px solid rgba(255,255,255,.2);
+    }
+
+    .greeting-label { font-size:10.5px; color:rgba(255,255,255,.5); font-weight:600; letter-spacing:.3px; text-transform:uppercase; }
+    .greeting-name { font-size:19px; font-weight:900; color:#fff; margin-top:2px; letter-spacing:-.3px; }
+
+    .badge-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .badge {
+      font-size:9px; font-weight:800; padding:3px 10px; border-radius:20px; letter-spacing:.2px;
+    }
+    .badge-gold { background:var(--gold); color:#fff; }
+    .badge-glass { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); color:rgba(255,255,255,.8); }
+
+    .tagline { margin-top:10px; font-size:10px; color:rgba(255,255,255,.38); font-style:italic; letter-spacing:.2px; }
+
+    /* ── KYC Banner ── */
+    .kyc-banner {
+      margin: -10px 12px 10px;
+      background: #07182E;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex; align-items:center; gap:12px;
+      border: 1px solid rgba(255,255,255,.07);
+    }
+    .kyc-icon { width:40px; height:40px; border-radius:11px; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; }
+    .kyc-content { flex:1; min-width:0; }
+    .kyc-title { font-size:11.5px; font-weight:800; color:#fff; }
+    .kyc-sub { font-size:9.5px; color:rgba(255,255,255,.5); margin-top:1px; margin-bottom:7px; }
+    .kyc-track { height:5px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; }
+    .kyc-fill { height:100%; border-radius:3px; background:var(--gold); width:35%; }
+    .kyc-pct { font-size:8.5px; color:var(--gold); font-weight:700; margin-top:3px; }
+    .kyc-btn { background:var(--gold); color:#fff; border:none; border-radius:9px; padding:8px 13px; font-size:10.5px; font-weight:800; cursor:pointer; white-space:nowrap; flex-shrink:0; font-family:inherit; }
+
+    /* ── Section headers ── */
+    .section-hdr { display:flex; align-items:center; justify-content:space-between; padding:16px 14px 8px; }
+    .section-left { }
+    .gold-bar { width:24px; height:2.5px; background:var(--gold); border-radius:2px; margin-bottom:5px; }
+    .section-title { font-size:12.5px; font-weight:900; color:var(--ink); letter-spacing:-.1px; }
+    .section-link { font-size:10px; font-weight:700; color:var(--P); cursor:pointer; }
+
+    /* ── Portfolio (Tagged) ── */
+    .port-card { background:var(--P); border-radius:14px; margin:0 12px 10px; padding:15px; }
+    .port-verified { display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14); border-radius:20px; padding:3px 10px; font-size:9px; font-weight:700; color:rgba(255,255,255,.65); margin-bottom:11px; }
+    .port-value-row { display:flex; align-items:baseline; gap:4px; }
+    .port-currency { font-size:12px; color:rgba(255,255,255,.55); font-weight:600; }
+    .port-value { font-size:28px; font-weight:900; color:#fff; letter-spacing:-.6px; line-height:1; }
+    .port-gain { display:inline-flex; align-items:center; gap:5px; margin-top:5px; font-size:10.5px; font-weight:700; }
+    .gain { color:#34D399; } .loss { color:#F87171; }
+
+    .port-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
+    .port-stat { background:rgba(255,255,255,.07); border-radius:10px; padding:9px 10px; }
+    .port-stat-lbl { font-size:8.5px; color:rgba(255,255,255,.45); font-weight:700; text-transform:uppercase; letter-spacing:.3px; margin-bottom:3px; }
+    .port-stat-val { font-size:13px; font-weight:800; color:#fff; }
+    .port-stat-val.pos { color:#34D399; }
+    .port-stat-val.neg { color:#F87171; }
+
+    .collateral-row {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:10px; padding:9px 12px;
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:10px;
+    }
+    .col-lbl { font-size:9.5px; color:rgba(255,255,255,.5); font-weight:600; }
+    .col-hint { font-size:8px; color:rgba(255,255,255,.3); margin-top:1px; }
+    .col-val { font-size:13px; font-weight:800; }
+    .col-val.pos { color:#34D399; }
+    .col-val.neg { color:#F87171; }
+
+    /* ── Portfolio (Untagged) ── */
+    .upload-card {
+      background:var(--surface); border-radius:14px; margin:0 12px 10px;
+      padding:14px; border:1.5px dashed var(--border);
+    }
+    .upload-hdr { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .upload-hdr-icon { width:38px; height:38px; border-radius:10px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+    .upload-hdr-title { font-size:11.5px; font-weight:800; color:var(--ink); }
+    .upload-hdr-sub { font-size:9.5px; color:var(--muted); margin-top:1px; }
+
+    .upload-opts { display:flex; gap:7px; }
+    .upload-opt {
+      flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+      padding:10px 6px; border-radius:10px; border:1.5px solid var(--border);
+      background:var(--bg); cursor:pointer; font-family:inherit;
+    }
+    .upload-opt.api { border-color:var(--P); background:var(--Pl); }
+    .upload-opt-icon { font-size:22px; }
+    .upload-opt-lbl { font-size:9px; font-weight:700; color:var(--ink); text-align:center; line-height:1.3; }
+    .upload-opt.api .upload-opt-lbl { color:var(--P); }
+    .upload-opt-sub { font-size:8px; color:var(--muted); text-align:center; }
+
+    .col-untagged {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-top:10px; padding:9px 12px;
+      background:var(--bg); border:1px solid var(--border); border-radius:10px;
+    }
+
+    /* ── Divider ── */
+    .divider { height:8px; background:var(--bg); }
+
+    /* ── Quick Actions ── */
+    .qa-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 12px 10px; }
+    .qa-item { display:flex; flex-direction:column; align-items:center; gap:5px; cursor:pointer; }
+    .qa-icon { width:52px; height:52px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:23px; }
+    .qa-lbl { font-size:9px; font-weight:700; color:var(--ink); text-align:center; line-height:1.3; }
+    .qa-sub { font-size:7.5px; color:var(--muted); text-align:center; }
+
+    /* ── Market ── */
+    .card { background:var(--surface); border-radius:14px; margin:0 12px 10px; border:1px solid var(--border); padding:13px 14px; }
+    .market-date { font-size:9px; color:var(--muted); font-weight:600; margin-bottom:9px; }
+
+    .market-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); }
+    .market-row:last-of-type { border-bottom:none; }
+    .market-name { font-size:11px; font-weight:700; color:var(--ink); }
+    .market-sub { font-size:8.5px; color:var(--muted); margin-top:1px; }
+    .market-index { font-size:12.5px; font-weight:800; color:var(--ink); text-align:right; }
+    .market-chg { font-size:9.5px; font-weight:700; text-align:right; margin-top:1px; }
+    .up { color:#0E7A54; } .dn { color:#B91C1C; }
+
+    .status-chip { font-size:9px; font-weight:700; padding:2px 8px; border-radius:20px; }
+    .open-chip { background:#DCFCE7; color:#166534; }
+    .closed-chip { background:#FEE2E2; color:#991B1B; }
+
+    /* Market Breadth */
+    .breadth-wrap { padding:8px 0 4px; }
+    .breadth-bar { height:8px; border-radius:4px; overflow:hidden; display:flex; margin:5px 0 3px; }
+    .breadth-counts { display:flex; justify-content:space-between; font-size:9px; font-weight:700; }
+
+    /* Precious Metals */
+    .metals-row { display:flex; gap:7px; margin-top:8px; }
+    .metal-card { flex:1; border-radius:10px; padding:9px 10px; }
+    .metal-card.gold { background:var(--gold-l); border:1px solid rgba(184,137,10,.2); }
+    .metal-card.silver { background:#F7F9FC; border:1px solid var(--border); }
+    .metal-lbl { font-size:9px; font-weight:700; margin-bottom:2px; }
+    .metal-price { font-size:12.5px; font-weight:800; color:var(--ink); }
+    .metal-price span { font-size:8.5px; color:var(--muted); font-weight:600; }
+    .metal-chg { font-size:9px; font-weight:700; margin-top:2px; }
+
+    /* ── Stock Summary ── */
+    .stock-tabs { display:flex; gap:6px; padding:0 12px; margin-bottom:9px; }
+    .stock-tab { padding:5px 13px; border-radius:20px; font-size:10px; font-weight:700; cursor:pointer; border:none; font-family:inherit; transition:all .15s; }
+    .stock-tab.active { background:var(--P); color:#fff; }
+    .stock-tab:not(.active) { background:var(--bg); color:var(--muted); }
+
+    .stocks-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 12px 6px; scrollbar-width:none; }
+    .stocks-scroll::-webkit-scrollbar { display:none; }
+
+    .stock-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; min-width:112px; flex-shrink:0; }
+    .stock-sym { font-size:12.5px; font-weight:900; color:var(--ink); }
+    .stock-name { font-size:8.5px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px; }
+    .stock-price { font-size:13px; font-weight:800; margin-top:7px; }
+    .stock-chg { font-size:9.5px; font-weight:700; margin-top:1px; }
+
+    /* ── News ── */
+    .news-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:12px;
+      padding:11px 12px; margin:0 12px 7px;
+      display:flex; gap:10px; align-items:flex-start; cursor:pointer;
+    }
+    .news-thumb { width:60px; height:60px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+    .news-title { font-size:11.5px; font-weight:700; color:var(--ink); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .news-meta { font-size:9px; color:var(--muted); margin-top:4px; }
+
+    /* ── IPO ── */
+    .ipo-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 12px 4px; scrollbar-width:none; }
+    .ipo-scroll::-webkit-scrollbar { display:none; }
+    .ipo-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px 12px; min-width:155px; flex-shrink:0; }
+    .ipo-type { font-size:8.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; margin-bottom:4px; }
+    .ipo-type.ipo { color:var(--P); }
+    .ipo-type.fpo { color:#7C3AED; }
+    .ipo-type.rights { color:var(--gold); }
+    .ipo-name { font-size:11.5px; font-weight:800; color:var(--ink); line-height:1.3; }
+    .ipo-dates { font-size:9px; color:var(--muted); margin-top:3px; }
+    .ipo-status { font-size:9.5px; font-weight:700; margin-top:4px; }
+    .ipo-apply-btn { margin-top:9px; width:100%; padding:6px 0; border-radius:7px; border:none; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; color:#fff; }
+
+    /* ── Learn ── */
+    .learn-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 12px 4px; scrollbar-width:none; }
+    .learn-scroll::-webkit-scrollbar { display:none; }
+    .learn-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; min-width:140px; flex-shrink:0; cursor:pointer; }
+    .learn-thumb { height:74px; display:flex; align-items:center; justify-content:center; font-size:32px; }
+    .learn-body { padding:8px 10px; }
+    .learn-type { font-size:8px; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:.4px; }
+    .learn-title { font-size:10.5px; font-weight:700; color:var(--ink); margin-top:2px; line-height:1.4; }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      position:absolute; bottom:0; left:0; right:0; height:62px;
+      background:var(--surface); border-top:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-around;
+      padding:0 4px; z-index:100;
+    }
+    .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:6px 0; }
+    .nav-icon { font-size:21px; }
+    .nav-lbl { font-size:9px; font-weight:700; color:var(--muted); }
+    .nav-item.active .nav-lbl { color:var(--P); }
+    .nav-active-dot { width:4px; height:4px; border-radius:50%; background:var(--P); }
+  </style>
+</head>
+<body>
+
+<div class="phone">
+ <div class="phone-inner">
+
+  <!-- Status Bar -->
+  <div class="status-bar"><span>9:41</span><span>●●● ▲ 🔋</span></div>
+
+  <!-- Scroll Body -->
+  <div class="scroll-body">
+
+   <!-- ── HERO ── -->
+   <div class="hero">
+    <div class="app-bar-row">
+     <div class="brand">
+      <div class="brand-logo">📈</div>
+      <div>
+       <div class="brand-name">FoneInvest</div>
+       <div class="brand-sub">Broker 61 · SEBON Licensed</div>
+      </div>
+     </div>
+     <div class="hero-right">
+      <div class="icon-btn">🔔<div class="notif-dot"></div></div>
+      <div class="avatar">R</div>
+     </div>
+    </div>
+
+    <div class="greeting-label">Good Morning</div>
+    <div class="greeting-name">Ram Bahadur 👋</div>
+    <div class="badge-row">
+     <span class="badge badge-gold">⭐ Gold Tier</span>
+     <span class="badge badge-glass">Profile 72% ▲</span>
+     <span class="badge badge-glass">🏅 Active Investor</span>
+    </div>
+    <div class="tagline">"To democratize investing — empower individuals to prosper and progress"</div>
+   </div>
+
+   <!-- ── KYC BANNER ── -->
+   <div class="kyc-banner">
+    <div class="kyc-icon">🪪</div>
+    <div class="kyc-content">
+     <div class="kyc-title">Complete Your Investment Account</div>
+     <div class="kyc-sub">Seamless KYC — 3 steps remaining to unlock full trading</div>
+     <div class="kyc-track"><div class="kyc-fill"></div></div>
+     <div class="kyc-pct">35% complete</div>
+    </div>
+    <button class="kyc-btn">Resume →</button>
+   </div>
+
+   <!-- ── TAGGED PORTFOLIO ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Portfolio Overview</div>
+    </div>
+    <div class="section-link">Details →</div>
+   </div>
+
+   <div class="port-card">
+    <div class="port-verified">✅ &nbsp;TMS Linked · Verified Account</div>
+    <div class="port-value-row">
+     <span class="port-currency">NPR</span>
+     <span class="port-value">12,84,320</span>
+    </div>
+    <div class="port-gain gain">▲ +NPR 8,450 &nbsp;(+0.66% today)</div>
+
+    <div class="port-grid">
+     <div class="port-stat">
+      <div class="port-stat-lbl">Total Invested</div>
+      <div class="port-stat-val">NPR 10,50,000</div>
+     </div>
+     <div class="port-stat">
+      <div class="port-stat-lbl">Unrealised P&amp;L</div>
+      <div class="port-stat-val pos">+2,34,320</div>
+     </div>
+    </div>
+
+    <div class="collateral-row">
+     <div>
+      <div class="col-lbl">Collateral Balance</div>
+      <div class="col-hint">Receivable from Broker</div>
+     </div>
+     <div style="text-align:right">
+      <div class="col-val pos">+ NPR 25,000</div>
+      <div style="font-size:8px;color:rgba(255,255,255,.3);margin-top:1px">Updated today</div>
+     </div>
+    </div>
+   </div>
+
+   <!-- ── UNTAGGED PORTFOLIO ── -->
+   <div class="upload-card">
+    <div class="upload-hdr">
+     <div class="upload-hdr-icon">📂</div>
+     <div>
+      <div class="upload-hdr-title">Import Portfolio Data</div>
+      <div class="upload-hdr-sub">Upload MeroShare or TMS Excel to track unlinked holdings</div>
+     </div>
+    </div>
+    <div class="upload-opts">
+     <button class="upload-opt">
+      <span class="upload-opt-icon">📊</span>
+      <span class="upload-opt-lbl">MeroShare Excel</span>
+      <span class="upload-opt-sub">Upload .xls</span>
+     </button>
+     <button class="upload-opt">
+      <span class="upload-opt-icon">📋</span>
+      <span class="upload-opt-lbl">TMS Excel</span>
+      <span class="upload-opt-sub">Upload .xls</span>
+     </button>
+     <button class="upload-opt api">
+      <span class="upload-opt-icon">🔗</span>
+      <span class="upload-opt-lbl">MeroShare API</span>
+      <span class="upload-opt-sub">Auto-sync</span>
+     </button>
+    </div>
+    <div class="col-untagged">
+     <div>
+      <div style="font-size:9.5px;font-weight:700;color:var(--ink)">Collateral Balance</div>
+      <div style="font-size:8.5px;color:var(--muted)">Payable to Broker</div>
+     </div>
+     <div style="font-size:12.5px;font-weight:800;color:var(--danger)">− NPR 12,500</div>
+    </div>
+   </div>
+
+   <div class="divider"></div>
+
+   <!-- ── QUICK ACTIONS ── -->
+   <div class="section-hdr" style="padding-bottom:10px">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Quick Actions</div>
+    </div>
+   </div>
+
+   <div class="qa-grid">
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#EDF1FA">📈</div>
+     <div class="qa-lbl">Buy / Sell</div><div class="qa-sub">TMS →</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#E8F5EE">💰</div>
+     <div class="qa-lbl">Add Fund</div><div class="qa-sub">In-app</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#FBF4DC">🏦</div>
+     <div class="qa-lbl">Collateral</div><div class="qa-sub">In-app</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#FEF2F2">🧾</div>
+     <div class="qa-lbl">Bill Pay</div><div class="qa-sub">In-app</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#F3F0FF">🏢</div>
+     <div class="qa-lbl">IPO Apply</div><div class="qa-sub">MeroShare →</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#FFF7ED">📤</div>
+     <div class="qa-lbl">Load Collateral</div><div class="qa-sub">In-app</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#EDF1FA">💳</div>
+     <div class="qa-lbl">Broker Pay</div><div class="qa-sub">In-app</div>
+    </div>
+    <div class="qa-item">
+     <div class="qa-icon" style="background:#E8F5EE">📄</div>
+     <div class="qa-lbl">Statement</div><div class="qa-sub">Download</div>
+    </div>
+   </div>
+
+   <div class="divider"></div>
+
+   <!-- ── MARKET AT A GLANCE ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Market at a Glance</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px">
+     <span class="status-chip open-chip">● Open</span>
+     <span class="section-link">More →</span>
+    </div>
+   </div>
+
+   <div class="card">
+    <div class="market-date">Sun, 3 Shrawan 2082 B.S. · Session: Regular Trading</div>
+
+    <div class="market-row">
+     <div><div class="market-name">NEPSE Index</div><div class="market-sub">Nepal Stock Exchange</div></div>
+     <div><div class="market-index">2,847.13</div><div class="market-chg up">▲ +18.45 &nbsp;(+0.65%)</div></div>
+    </div>
+    <div class="market-row">
+     <div><div class="market-name">Sensitive Index</div><div class="market-sub">Large cap segment</div></div>
+     <div><div class="market-index">398.22</div><div class="market-chg up">▲ +2.14 &nbsp;(+0.54%)</div></div>
+    </div>
+    <div class="market-row">
+     <div><div class="market-name">Float Index</div><div class="market-sub">Free float market</div></div>
+     <div><div class="market-index">196.87</div><div class="market-chg dn">▼ −0.92 &nbsp;(−0.47%)</div></div>
+    </div>
+    <div class="market-row" style="border-bottom:none">
+     <div><div class="market-name">Turnover</div><div class="market-sub up">▲ +12.4% vs yesterday</div></div>
+     <div><div class="market-index">NPR 6.8B</div><div class="market-chg up">▲ +12.4%</div></div>
+    </div>
+
+    <!-- Market Breadth -->
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+     <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="market-name">Market Breadth</div>
+      <div style="display:flex;gap:10px;font-size:9px;font-weight:700">
+       <span class="up">↑ 142 Gainers</span>
+       <span style="color:var(--muted)">→ 38</span>
+       <span class="dn">↓ 96 Losers</span>
+      </div>
+     </div>
+     <div class="breadth-bar" style="margin-top:6px">
+      <div style="width:51%;background:#0E7A54;border-radius:4px 0 0 4px"></div>
+      <div style="width:14%;background:#CBD5E1"></div>
+      <div style="width:35%;background:#B91C1C;border-radius:0 4px 4px 0"></div>
+     </div>
+    </div>
+
+    <!-- Precious Metals -->
+    <div class="metals-row">
+     <div class="metal-card gold">
+      <div class="metal-lbl" style="color:var(--gold)">🥇 Gold (Fine)</div>
+      <div class="metal-price">NPR 1,42,350<span>/tola</span></div>
+      <div class="metal-chg up">▲ +450 today</div>
+     </div>
+     <div class="metal-card silver">
+      <div class="metal-lbl" style="color:var(--muted)">🥈 Silver</div>
+      <div class="metal-price">NPR 1,680<span>/tola</span></div>
+      <div class="metal-chg dn">▼ −20 today</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="divider"></div>
+
+   <!-- ── STOCK SUMMARY ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Stock Summary</div>
+    </div>
+    <div class="section-link">Full list →</div>
+   </div>
+
+   <div class="stock-tabs">
+    <button class="stock-tab active" onclick="switchTab(this,'gainers')">Top Gainers</button>
+    <button class="stock-tab" onclick="switchTab(this,'losers')">Top Losers</button>
+    <button class="stock-tab" onclick="switchTab(this,'turnover')">Turnover</button>
+   </div>
+
+   <div class="stocks-scroll" id="stock-list"></div>
+
+   <div class="divider"></div>
+
+   <!-- ── MARKET NEWS ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Market News</div>
+    </div>
+    <div class="section-link">All news →</div>
+   </div>
+
+   <div class="news-card">
+    <div class="news-thumb" style="background:#EDF1FA">📰</div>
+    <div style="flex:1;min-width:0">
+     <div class="news-title">NEPSE rises 18 points amid banking sector rally and foreign institutional buying</div>
+     <div class="news-meta">ShareSansar · 2 hours ago</div>
+    </div>
+   </div>
+   <div class="news-card">
+    <div class="news-thumb" style="background:#FBF4DC">📊</div>
+    <div style="flex:1;min-width:0">
+     <div class="news-title">NRB raises repo rate — impact on commercial bank lending capacity explored</div>
+     <div class="news-meta">SMTM Info · 4 hours ago</div>
+    </div>
+   </div>
+   <div class="news-card">
+    <div class="news-thumb" style="background:#E8F5EE">🏦</div>
+    <div style="flex:1;min-width:0">
+     <div class="news-title">Hydropower sector resilience as Q4 results exceed analyst expectations</div>
+     <div class="news-meta">Mero Lagani · 6 hours ago</div>
+    </div>
+   </div>
+
+   <div class="divider"></div>
+
+   <!-- ── IPO / FPO / RIGHTS ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">IPO / FPO / Rights</div>
+    </div>
+    <div class="section-link">All listings →</div>
+   </div>
+
+   <div class="ipo-scroll">
+    <div class="ipo-card">
+     <div class="ipo-type ipo">● IPO</div>
+     <div class="ipo-name">Himalayan Power Partners Ltd.</div>
+     <div class="ipo-dates">2082-04-12 to 2082-04-16</div>
+     <div class="ipo-status up">● Open Now</div>
+     <button class="ipo-apply-btn" style="background:var(--P)">Apply via MeroShare →</button>
+    </div>
+    <div class="ipo-card">
+     <div class="ipo-type fpo">● FPO</div>
+     <div class="ipo-name">Nepal Life Insurance Co.</div>
+     <div class="ipo-dates">2082-04-18 to 2082-04-22</div>
+     <div class="ipo-status" style="color:var(--gold)">⏳ Upcoming</div>
+     <button class="ipo-apply-btn" style="background:#7C3AED">Set Reminder</button>
+    </div>
+    <div class="ipo-card">
+     <div class="ipo-type rights">● Rights</div>
+     <div class="ipo-name">Rastriya Banijya Bank Ltd.</div>
+     <div class="ipo-dates">2082-04-10 to 2082-04-14</div>
+     <div class="ipo-status up">● Open Now</div>
+     <button class="ipo-apply-btn" style="background:var(--gold)">Apply via MeroShare →</button>
+    </div>
+   </div>
+
+   <div class="divider"></div>
+
+   <!-- ── LEARN & INVEST ── -->
+   <div class="section-hdr">
+    <div class="section-left">
+     <div class="gold-bar"></div>
+     <div class="section-title">Learn &amp; Invest</div>
+    </div>
+    <div class="section-link">See all →</div>
+   </div>
+
+   <div class="learn-scroll">
+    <div class="learn-card">
+     <div class="learn-thumb" style="background:#EDF1FA">📹</div>
+     <div class="learn-body">
+      <div class="learn-type">▶ Video</div>
+      <div class="learn-title">How to read a company balance sheet</div>
+     </div>
+    </div>
+    <div class="learn-card">
+     <div class="learn-thumb" style="background:#FBF4DC">📰</div>
+     <div class="learn-body">
+      <div class="learn-type">Article</div>
+      <div class="learn-title">P/E ratio explained for Nepal market</div>
+     </div>
+    </div>
+    <div class="learn-card">
+     <div class="learn-thumb" style="background:#E8F5EE">🎓</div>
+     <div class="learn-body">
+      <div class="learn-type">Course</div>
+      <div class="learn-title">Beginner's guide to NEPSE investing</div>
+     </div>
+    </div>
+    <div class="learn-card">
+     <div class="learn-thumb" style="background:#F3F0FF">📊</div>
+     <div class="learn-body">
+      <div class="learn-type">▶ Video</div>
+      <div class="learn-title">Technical analysis basics for NEPSE</div>
+     </div>
+    </div>
+   </div>
+
+   <div style="height:18px"></div>
+
+  </div><!-- /scroll-body -->
+
+  <!-- ── BOTTOM NAV ── -->
+  <div class="bottom-nav">
+   <div class="nav-item active">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-active-dot"></div>
+    <div class="nav-lbl" style="color:var(--P)">Home</div>
+   </div>
+   <div class="nav-item">
+    <div class="nav-icon">📊</div>
+    <div class="nav-lbl">Market</div>
+   </div>
+   <div class="nav-item">
+    <div class="nav-icon">💼</div>
+    <div class="nav-lbl">Invest</div>
+   </div>
+   <div class="nav-item">
+    <div class="nav-icon">🎓</div>
+    <div class="nav-lbl">Learn</div>
+   </div>
+   <div class="nav-item">
+    <div class="nav-icon">☰</div>
+    <div class="nav-lbl">More</div>
+   </div>
+  </div>
+
+ </div>
+</div>
+
+<script>
+ const STOCKS = {
+  gainers: [
+   { sym:'NABIL',  name:'Nabil Bank',           price:'1,284', chg:'+82.00',  pct:'+6.82%', up:true },
+   { sym:'NLICL',  name:'Nepal Life Insurance',  price:'2,156', chg:'+138.50', pct:'+6.87%', up:true },
+   { sym:'UPPER',  name:'Upper Tamakoshi Hydro', price:'384',   chg:'+23.00',  pct:'+6.37%', up:true },
+   { sym:'CHCL',   name:'Chilime Hydro Power',   price:'612',   chg:'+35.00',  pct:'+6.06%', up:true },
+   { sym:'SBL',    name:'Sunrise Bank Ltd.',      price:'192',   chg:'+10.00',  pct:'+5.49%', up:true },
+  ],
+  losers: [
+   { sym:'GBIME',  name:'Global IME Bank',       price:'294',   chg:'−18.00',  pct:'−5.77%', up:false },
+   { sym:'NICA',   name:'NIC Asia Bank',          price:'428',   chg:'−24.00',  pct:'−5.31%', up:false },
+   { sym:'ADBL',   name:'Agricultural Dev Bank',  price:'356',   chg:'−18.00',  pct:'−4.81%', up:false },
+   { sym:'HIDCL',  name:'HIDCL',                  price:'162',   chg:'−7.50',   pct:'−4.43%', up:false },
+   { sym:'PRVU',   name:'Prabhu Bank Ltd.',        price:'218',   chg:'−9.00',   pct:'−3.96%', up:false },
+  ],
+  turnover: [
+   { sym:'NABIL',  name:'Nabil Bank',             price:'1,284', chg:'NPR 420M', pct:'+6.82%', up:true,  tv:true },
+   { sym:'GBIME',  name:'Global IME Bank',         price:'294',   chg:'NPR 380M', pct:'−5.77%', up:false, tv:true },
+   { sym:'NLICL',  name:'Nepal Life Insurance',    price:'2,156', chg:'NPR 310M', pct:'+6.87%', up:true,  tv:true },
+   { sym:'NICA',   name:'NIC Asia Bank',            price:'428',   chg:'NPR 290M', pct:'−5.31%', up:false, tv:true },
+   { sym:'UPPER',  name:'Upper Tamakoshi',          price:'384',   chg:'NPR 260M', pct:'+6.37%', up:true,  tv:true },
+  ],
+ };
+
+ function renderStocks(key) {
+  document.getElementById('stock-list').innerHTML = STOCKS[key].map(s => `
+   <div class="stock-card">
+    <div class="stock-sym">${s.sym}</div>
+    <div class="stock-name">${s.name}</div>
+    <div class="stock-price ${s.up ? 'up' : 'dn'}">NPR ${s.price}</div>
+    <div class="stock-chg ${s.up ? 'up' : 'dn'}">${s.tv ? s.chg : s.chg + ' · ' + s.pct}</div>
+   </div>`).join('');
+ }
+
+ function switchTab(btn, key) {
+  document.querySelectorAll('.stock-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStocks(key);
+ }
+
+ renderStocks('gainers');
+</script>
+</body>
+</html>
