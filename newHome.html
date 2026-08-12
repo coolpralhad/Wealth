@@ -114,47 +114,119 @@
 
     /* ── Account Creation Card ── */
     .create-card {
-      margin: -18px 14px 12px;
+      margin: -20px 14px 12px;
       background: #fff;
-      border-radius: 18px;
-      padding: 16px 16px 14px;
-      box-shadow: 0 8px 30px rgba(0,87,255,.15);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,87,255,.18), 0 2px 8px rgba(0,0,0,.06);
     }
-    .create-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
-    .create-title { font-size:13px; font-weight:900; color:var(--ink); letter-spacing:-.2px; }
+
+    /* Top accent bar */
+    .create-accent {
+      height: 3px;
+      background: var(--grad);
+    }
+
+    .create-inner { padding: 16px 16px 15px; }
+
+    /* Header row */
+    .create-hdr { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
+    .create-hdr-left { }
+    .create-eyebrow { font-size:8.5px; font-weight:800; color:var(--teal-d); text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
+    .create-title { font-size:14px; font-weight:900; color:var(--ink); letter-spacing:-.3px; line-height:1.2; }
+
     .offer-badge {
       display:flex; align-items:center; gap:4px;
-      background:#FFF3D4; border:1px solid #F0C040; border-radius:20px;
-      padding:3px 9px; font-size:9px; font-weight:800; color:#A07200;
+      background:linear-gradient(135deg,#FFF3C4,#FFE57A);
+      border:1px solid #E8C000; border-radius:20px;
+      padding:4px 10px; font-size:8.5px; font-weight:800; color:#7A5800;
+      white-space: nowrap; flex-shrink:0;
     }
 
-    .kyc-steps { display:flex; flex-direction:column; gap:8px; margin-bottom:13px; }
-    .kyc-step { display:flex; align-items:center; gap:10px; }
+    /* Stepper — vertical with connector lines */
+    .stepper { display:flex; flex-direction:column; margin-bottom:14px; }
+    .stepper-row { display:flex; gap:0; }
+
+    /* Left column: circle + line */
+    .step-track { display:flex; flex-direction:column; align-items:center; width:36px; flex-shrink:0; }
     .step-circle {
-      width:28px; height:28px; border-radius:50%; flex-shrink:0;
+      width:32px; height:32px; border-radius:50%; flex-shrink:0;
       display:flex; align-items:center; justify-content:center;
-      font-size:13px; font-weight:800;
+      font-size:13px; font-weight:900; position:relative; z-index:1;
     }
-    .step-circle.done { background:var(--teal); color:#fff; }
-    .step-circle.curr { background:var(--blue); color:#fff; }
-    .step-circle.todo { background:var(--bg); border:1.5px solid var(--border); color:var(--muted); font-size:11px; }
-    .step-label { font-size:11px; font-weight:700; color:var(--ink); }
-    .step-sub   { font-size:9px; color:var(--muted); margin-top:1px; }
+    .step-circle.done {
+      background: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,212,168,.18);
+      color: #fff;
+      font-size: 15px;
+    }
+    .step-circle.curr {
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0,87,255,.15);
+      color: #fff;
+    }
+    .step-circle.todo {
+      background: #F0F3FA;
+      border: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 11px; font-weight:800;
+    }
 
-    .kyc-progress-bar { height:5px; border-radius:3px; background:var(--bg); overflow:hidden; margin-bottom:4px; }
-    .kyc-progress-fill { height:100%; border-radius:3px; background:var(--grad); width:20%; }
-    .kyc-pct { font-size:9px; color:var(--blue); font-weight:700; margin-bottom:11px; }
+    /* Connector line between circles */
+    .step-line { width:2px; flex:1; min-height:14px; }
+    .step-line.done { background: var(--teal); }
+    .step-line.curr { background: linear-gradient(to bottom, var(--blue), var(--border)); }
+    .step-line.todo { background: var(--border); }
 
+    /* Right column: text */
+    .step-content { flex:1; padding:4px 0 14px 10px; }
+    .stepper-row:last-child .step-content { padding-bottom:0; }
+
+    .step-label-row { display:flex; align-items:center; gap:6px; }
+    .step-label { font-size:11.5px; font-weight:800; color:var(--ink); }
+    .step-label.done { color:var(--teal-d); }
+    .step-label.curr { color:var(--blue); }
+    .step-label.todo { color:var(--muted); }
+
+    .step-badge-done {
+      font-size:8px; font-weight:800; padding:1px 7px; border-radius:20px;
+      background:#E0FBF4; color:var(--teal-d); letter-spacing:.2px;
+    }
+    .step-badge-curr {
+      font-size:8px; font-weight:800; padding:1px 7px; border-radius:20px;
+      background:#E5EEFF; color:var(--blue); letter-spacing:.2px;
+    }
+    .step-sub { font-size:9.5px; color:var(--muted); margin-top:2px; font-weight:500; }
+
+    /* Progress strip */
+    .kyc-progress-wrap { margin-bottom:13px; }
+    .kyc-progress-meta {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:5px;
+    }
+    .kyc-progress-label { font-size:9.5px; font-weight:700; color:var(--muted); }
+    .kyc-progress-pct   { font-size:10px; font-weight:900; color:var(--blue); }
+    .kyc-track { height:6px; border-radius:4px; background:#EEF1FA; overflow:hidden; }
+    .kyc-fill  { height:100%; border-radius:4px; background:var(--grad); width:20%; transition:width .4s; }
+    .kyc-time  { font-size:8.5px; color:var(--muted); margin-top:4px; font-weight:500; }
+
+    /* CTA */
     .start-btn {
-      width:100%; height:44px; border-radius:12px; border:none;
+      width:100%; height:46px; border-radius:13px; border:none;
       background: var(--grad);
-      color:#fff; font-size:13px; font-weight:800;
-      cursor:pointer; font-family:inherit; letter-spacing:.1px;
-      display:flex; align-items:center; justify-content:center; gap:6px;
+      color:#fff; font-size:13px; font-weight:900;
+      cursor:pointer; font-family:inherit; letter-spacing:.2px;
+      display:flex; align-items:center; justify-content:center; gap:7px;
+      box-shadow: 0 4px 16px rgba(0,87,255,.3);
+      transition: transform .12s, box-shadow .12s;
     }
+    .start-btn:active { transform:scale(.98); box-shadow:0 2px 8px rgba(0,87,255,.2); }
 
-    .no-offer-link { text-align:center; margin-top:8px; font-size:10px; color:var(--muted); font-weight:600; cursor:pointer; }
-    .no-offer-link span { color:var(--blue); text-decoration:underline; }
+    .no-offer-link {
+      text-align:center; margin-top:9px;
+      font-size:10px; color:var(--muted); font-weight:600; cursor:pointer;
+    }
+    .no-offer-link span { color:var(--blue); font-weight:700; }
 
     /* ── Section header ── */
     .section-hdr { display:flex; align-items:center; justify-content:space-between; padding:16px 16px 8px; }
@@ -367,35 +439,95 @@
 
    <!-- ── ACCOUNT CREATION CARD ── -->
    <div class="create-card">
-    <div class="create-hdr">
-     <div class="create-title">Create Investment Account</div>
-     <div class="offer-badge">🎁 &nbsp;Limited Offer</div>
+    <div class="create-accent"></div>
+    <div class="create-inner">
+
+     <!-- Header -->
+     <div class="create-hdr">
+      <div class="create-hdr-left">
+       <div class="create-eyebrow">Investment Account Setup</div>
+       <div class="create-title">Open Your Account</div>
+      </div>
+      <div class="offer-badge">🎁 &nbsp;Limited Offer</div>
+     </div>
+
+     <!-- Stepper -->
+     <div class="stepper">
+
+      <!-- Step 1 — Done -->
+      <div class="stepper-row">
+       <div class="step-track">
+        <div class="step-circle done">✓</div>
+        <div class="step-line done"></div>
+       </div>
+       <div class="step-content">
+        <div class="step-label-row">
+         <div class="step-label done">Register Account</div>
+         <div class="step-badge-done">Completed</div>
+        </div>
+        <div class="step-sub">Mobile verified &amp; account created</div>
+       </div>
+      </div>
+
+      <!-- Step 2 — Current -->
+      <div class="stepper-row">
+       <div class="step-track">
+        <div class="step-circle curr">2</div>
+        <div class="step-line curr"></div>
+       </div>
+       <div class="step-content">
+        <div class="step-label-row">
+         <div class="step-label curr">Complete KYC</div>
+         <div class="step-badge-curr">In Progress</div>
+        </div>
+        <div class="step-sub">Upload citizenship · Selfie · e-Signature</div>
+       </div>
+      </div>
+
+      <!-- Step 3 — Todo -->
+      <div class="stepper-row">
+       <div class="step-track">
+        <div class="step-circle todo">3</div>
+        <div class="step-line todo"></div>
+       </div>
+       <div class="step-content">
+        <div class="step-label-row">
+         <div class="step-label todo">Link TMS Account</div>
+        </div>
+        <div class="step-sub">Connect to NEPSE trading system</div>
+       </div>
+      </div>
+
+      <!-- Step 4 — Todo -->
+      <div class="stepper-row">
+       <div class="step-track">
+        <div class="step-circle todo">4</div>
+       </div>
+       <div class="step-content">
+        <div class="step-label-row">
+         <div class="step-label todo">Fund Your Account</div>
+        </div>
+        <div class="step-sub">Add collateral to start trading</div>
+       </div>
+      </div>
+
+     </div><!-- /stepper -->
+
+     <!-- Progress -->
+     <div class="kyc-progress-wrap">
+      <div class="kyc-progress-meta">
+       <div class="kyc-progress-label">Overall Progress</div>
+       <div class="kyc-progress-pct">20%</div>
+      </div>
+      <div class="kyc-track"><div class="kyc-fill"></div></div>
+      <div class="kyc-time">⏱ &nbsp;Estimated ~8 minutes to complete</div>
+     </div>
+
+     <!-- CTA -->
+     <button class="start-btn">⚡ &nbsp;Continue KYC &nbsp;→</button>
+     <div class="no-offer-link">No promo code? &nbsp;<span>Continue without offer</span></div>
+
     </div>
-
-    <div class="kyc-steps">
-     <div class="kyc-step">
-      <div class="step-circle done">✓</div>
-      <div><div class="step-label">Register Account</div><div class="step-sub">Mobile verified · Completed</div></div>
-     </div>
-     <div class="kyc-step">
-      <div class="step-circle curr">2</div>
-      <div><div class="step-label">Complete KYC</div><div class="step-sub">Upload citizenship + selfie · In progress</div></div>
-     </div>
-     <div class="kyc-step">
-      <div class="step-circle todo">3</div>
-      <div><div class="step-label">Link TMS Account</div><div class="step-sub">Connect to NEPSE trading system</div></div>
-     </div>
-     <div class="kyc-step">
-      <div class="step-circle todo">4</div>
-      <div><div class="step-label">Fund Your Account</div><div class="step-sub">Add collateral to start trading</div></div>
-     </div>
-    </div>
-
-    <div class="kyc-progress-bar"><div class="kyc-progress-fill"></div></div>
-    <div class="kyc-pct">20% complete · ~8 minutes remaining</div>
-
-    <button class="start-btn">⚡ &nbsp;Continue KYC &nbsp;→</button>
-    <div class="no-offer-link">No promo code? &nbsp;<span>Continue without offer</span></div>
    </div>
 
    <!-- ── TAGGED PORTFOLIO (Zero State) ── -->
