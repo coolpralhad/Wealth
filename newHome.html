@@ -8,14 +8,17 @@
     :root {
       --blue:    #0057FF;
       --blue-d:  #0040CC;
+      --blue-l:  #EEF3FF;
       --teal:    #00D4A8;
       --teal-d:  #00B891;
-      --grad:    linear-gradient(160deg, #0057FF 0%, #00C9A0 100%);
+      --teal-l:  #E6FAF6;
+      --grad:    linear-gradient(135deg, #0057FF 0%, #00C9A0 100%);
       --ink:     #08112B;
       --muted:   #5E6E8A;
-      --bg:      #F0F3FA;
+      --faint:   #8FA0BA;
+      --bg:      #F2F5FC;
       --surface: #FFFFFF;
-      --border:  #DDE3EF;
+      --border:  #E2E8F4;
       --gold:    #C49A0A;
       --gold-l:  #FBF5DC;
       --success: #0B7A52;
@@ -24,362 +27,315 @@
     * { box-sizing:border-box; margin:0; padding:0; }
 
     body {
-      background: #0a0f1e;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      padding: 28px 16px 40px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background:#0a0f1e;
+      display:flex; justify-content:center; align-items:flex-start;
+      min-height:100vh; padding:28px 16px 40px;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
     }
 
     .phone {
-      width: 375px;
-      height: 812px;
-      background: var(--bg);
-      border-radius: 46px;
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 40px 100px rgba(0,87,255,.35), 0 0 0 1px rgba(255,255,255,.07);
-      flex-shrink: 0;
+      width:375px; height:812px;
+      background:var(--bg); border-radius:46px;
+      overflow:hidden; position:relative; flex-shrink:0;
+      box-shadow:0 40px 100px rgba(0,87,255,.28), 0 0 0 1px rgba(255,255,255,.1);
     }
-
     .phone-inner { width:100%; height:100%; display:flex; flex-direction:column; overflow:hidden; }
 
-    /* ── Status Bar ── */
+    /* Status bar */
     .status-bar {
-      background: var(--blue-d);
-      padding: 10px 22px 6px;
-      display: flex; justify-content:space-between;
-      font-size: 10.5px; color: rgba(255,255,255,.8); font-weight:700;
-      flex-shrink: 0;
+      padding:10px 22px 6px; flex-shrink:0;
+      display:flex; justify-content:space-between;
+      font-size:10.5px; color:rgba(255,255,255,.75); font-weight:700;
+      background:var(--blue-d);
     }
 
-    /* ── Scroll ── */
-    .scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:66px; }
+    /* Scroll */
+    .scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:68px; }
     .scroll::-webkit-scrollbar { display:none; }
 
-    /* ── Hero gradient ── */
+    /* ── Hero ── */
     .hero {
-      background: var(--grad);
-      padding: 14px 18px 32px;
+      background:var(--grad);
+      padding:10px 18px 36px; position:relative; overflow:hidden;
+    }
+    .hero::after {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 70% 60% at 90% -10%,rgba(255,255,255,.15) 0%,transparent 65%);
     }
 
-    /* App bar */
-    .app-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
-
+    .app-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; position:relative; z-index:1; }
     .brand { display:flex; align-items:center; gap:10px; }
     .logo-box {
       width:40px; height:40px; border-radius:13px;
-      background: rgba(255,255,255,.18);
-      border: 1px solid rgba(255,255,255,.25);
-      display:flex; align-items:center; justify-content:center;
-      font-size:22px;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.28);
+      display:flex; align-items:center; justify-content:center; font-size:22px;
     }
     .brand-name { font-size:18px; font-weight:900; color:#fff; letter-spacing:-.4px; }
-    .brand-tag  { font-size:8.5px; color:rgba(255,255,255,.5); font-weight:600; letter-spacing:.4px; text-transform:uppercase; }
+    .brand-tag  { font-size:8.5px; color:rgba(255,255,255,.55); font-weight:600; letter-spacing:.4px; text-transform:uppercase; }
 
-    .app-bar-right { display:flex; align-items:center; gap:9px; }
+    .app-bar-right { display:flex; align-items:center; gap:8px; }
     .icon-btn {
       width:38px; height:38px; border-radius:12px;
-      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.2);
+      background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.22);
       display:flex; align-items:center; justify-content:center;
-      font-size:18px; cursor:pointer; position:relative;
+      font-size:17px; cursor:pointer; position:relative;
     }
     .notif-pip {
       position:absolute; top:8px; right:8px;
       width:7px; height:7px; border-radius:50%;
-      background:#FF4444; border:2px solid rgba(255,255,255,.3);
+      background:#FF4444; border:1.5px solid rgba(255,255,255,.4);
     }
     .avatar {
       width:40px; height:40px; border-radius:13px;
-      background:rgba(255,255,255,.2);
-      border:2px solid rgba(255,255,255,.3);
+      background:rgba(255,255,255,.22); border:2px solid rgba(255,255,255,.3);
       display:flex; align-items:center; justify-content:center;
-      font-size:17px; font-weight:900; color:#fff;
+      font-size:16px; font-weight:900; color:#fff;
     }
 
-    /* Greeting */
-    .greet-label { font-size:11px; color:rgba(255,255,255,.55); font-weight:600; letter-spacing:.3px; text-transform:uppercase; }
-    .greet-name  { font-size:20px; font-weight:900; color:#fff; margin-top:3px; letter-spacing:-.4px; }
+    .greet-wrap { position:relative; z-index:1; }
+    .greet-label { font-size:10px; color:rgba(255,255,255,.6); font-weight:600; letter-spacing:.5px; text-transform:uppercase; }
+    .greet-name  { font-size:22px; font-weight:900; color:#fff; margin-top:2px; letter-spacing:-.5px; }
 
-    .badge-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-    .badge {
-      font-size:9px; font-weight:800; padding:3px 10px; border-radius:20px; letter-spacing:.15px;
-    }
-    .badge-new  { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.25); }
-    .badge-kyc  { background:#fff; color:var(--blue); }
+    .badge-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .badge { font-size:9px; font-weight:800; padding:3px 10px; border-radius:20px; }
+    .badge-new     { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.22); }
+    .badge-kyc     { background:#fff; color:var(--blue); }
+    .badge-pending { background:rgba(255,255,255,.12); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.18); }
 
-    .tagline { margin-top:11px; font-size:10px; color:rgba(255,255,255,.45); font-style:italic; }
+    .tagline { margin-top:10px; font-size:9.5px; color:rgba(255,255,255,.45); font-style:italic; line-height:1.5; }
 
     /* ── Account Creation Card ── */
     .create-card {
-      margin: -20px 14px 12px;
-      background: #fff;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 12px 40px rgba(0,87,255,.18), 0 2px 8px rgba(0,0,0,.06);
+      margin:-22px 14px 14px; border-radius:20px; overflow:hidden;
+      background:#fff; position:relative;
+      box-shadow:0 8px 32px rgba(0,87,255,.14), 0 1px 4px rgba(0,0,0,.06);
+      border:1px solid rgba(0,87,255,.1);
+    }
+    .create-accent { height:3px; background:var(--grad); }
+    .create-inner  { padding:16px 16px 15px; }
+    .create-eyebrow { font-size:8px; font-weight:800; color:var(--teal-d); text-transform:uppercase; letter-spacing:.6px; margin-bottom:3px; }
+
+    .offer-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .offer-icon {
+      width:46px; height:46px; border-radius:14px; flex-shrink:0;
+      background:linear-gradient(135deg,var(--blue-l),var(--teal-l));
+      border:1px solid rgba(0,87,255,.1);
+      display:flex; align-items:center; justify-content:center; font-size:24px;
+    }
+    .offer-body { flex:1; min-width:0; }
+    .offer-headline { font-size:13px; font-weight:900; color:var(--ink); letter-spacing:-.3px; line-height:1.25; margin-bottom:2px; }
+    .offer-sub { font-size:10px; color:var(--muted); font-weight:500; }
+    .offer-sub strong { color:var(--teal-d); font-weight:800; }
+    .free-stamp {
+      flex-shrink:0; align-self:flex-start;
+      background:var(--grad); color:#fff;
+      font-size:9.5px; font-weight:900; letter-spacing:.6px;
+      padding:5px 11px; border-radius:10px;
+      box-shadow:0 4px 14px rgba(0,87,255,.25);
     }
 
-    /* Top accent bar */
-    .create-accent {
-      height: 3px;
-      background: var(--grad);
-    }
-
-    .create-inner { padding: 16px 16px 15px; }
-
-    /* Header row */
-    .create-hdr { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
-    .create-hdr-left { }
-    .create-eyebrow { font-size:8.5px; font-weight:800; color:var(--teal-d); text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
-    .create-title { font-size:14px; font-weight:900; color:var(--ink); letter-spacing:-.3px; line-height:1.2; }
-
-    .offer-badge {
-      display:flex; align-items:center; gap:4px;
-      background:linear-gradient(135deg,#FFF3C4,#FFE57A);
-      border:1px solid #E8C000; border-radius:20px;
-      padding:4px 10px; font-size:8.5px; font-weight:800; color:#7A5800;
-      white-space: nowrap; flex-shrink:0;
-    }
-
-    /* Stepper — vertical with connector lines */
-    .stepper { display:flex; flex-direction:column; margin-bottom:14px; }
-    .stepper-row { display:flex; gap:0; }
-
-    /* Left column: circle + line */
-    .step-track { display:flex; flex-direction:column; align-items:center; width:36px; flex-shrink:0; }
-    .step-circle {
-      width:32px; height:32px; border-radius:50%; flex-shrink:0;
-      display:flex; align-items:center; justify-content:center;
-      font-size:13px; font-weight:900; position:relative; z-index:1;
-    }
-    .step-circle.done {
-      background: var(--teal);
-      box-shadow: 0 0 0 3px rgba(0,212,168,.18);
-      color: #fff;
-      font-size: 15px;
-    }
-    .step-circle.curr {
-      background: var(--blue);
-      box-shadow: 0 0 0 4px rgba(0,87,255,.15);
-      color: #fff;
-    }
-    .step-circle.todo {
-      background: #F0F3FA;
-      border: 2px solid var(--border);
-      color: var(--muted);
-      font-size: 11px; font-weight:800;
-    }
-
-    /* Connector line between circles */
-    .step-line { width:2px; flex:1; min-height:14px; }
-    .step-line.done { background: var(--teal); }
-    .step-line.curr { background: linear-gradient(to bottom, var(--blue), var(--border)); }
-    .step-line.todo { background: var(--border); }
-
-    /* Right column: text */
-    .step-content { flex:1; padding:4px 0 14px 10px; }
-    .stepper-row:last-child .step-content { padding-bottom:0; }
-
-    .step-label-row { display:flex; align-items:center; gap:6px; }
-    .step-label { font-size:11.5px; font-weight:800; color:var(--ink); }
-    .step-label.done { color:var(--teal-d); }
-    .step-label.curr { color:var(--blue); }
-    .step-label.todo { color:var(--muted); }
-
-    .step-badge-done {
-      font-size:8px; font-weight:800; padding:1px 7px; border-radius:20px;
-      background:#E0FBF4; color:var(--teal-d); letter-spacing:.2px;
-    }
-    .step-badge-curr {
-      font-size:8px; font-weight:800; padding:1px 7px; border-radius:20px;
-      background:#E5EEFF; color:var(--blue); letter-spacing:.2px;
-    }
-    .step-sub { font-size:9.5px; color:var(--muted); margin-top:2px; font-weight:500; }
-
-    /* Progress strip */
     .kyc-progress-wrap { margin-bottom:13px; }
-    .kyc-progress-meta {
-      display:flex; align-items:center; justify-content:space-between;
-      margin-bottom:5px;
-    }
-    .kyc-progress-label { font-size:9.5px; font-weight:700; color:var(--muted); }
+    .kyc-progress-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+    .kyc-progress-label { font-size:9px; font-weight:700; color:var(--muted); }
     .kyc-progress-pct   { font-size:10px; font-weight:900; color:var(--blue); }
-    .kyc-track { height:6px; border-radius:4px; background:#EEF1FA; overflow:hidden; }
-    .kyc-fill  { height:100%; border-radius:4px; background:var(--grad); width:20%; transition:width .4s; }
-    .kyc-time  { font-size:8.5px; color:var(--muted); margin-top:4px; font-weight:500; }
+    .kyc-track { height:5px; border-radius:4px; background:#EEF1FA; overflow:hidden; }
+    .kyc-fill  { height:100%; border-radius:4px; background:var(--grad); width:20%; }
+    .kyc-time  { font-size:8px; color:var(--faint); font-weight:500; }
 
-    /* CTA */
     .start-btn {
-      width:100%; height:46px; border-radius:13px; border:none;
-      background: var(--grad);
-      color:#fff; font-size:13px; font-weight:900;
-      cursor:pointer; font-family:inherit; letter-spacing:.2px;
+      width:100%; height:46px; border-radius:14px; border:none;
+      background:var(--grad); color:#fff;
+      font-size:13px; font-weight:900; cursor:pointer; font-family:inherit;
       display:flex; align-items:center; justify-content:center; gap:7px;
-      box-shadow: 0 4px 16px rgba(0,87,255,.3);
-      transition: transform .12s, box-shadow .12s;
+      box-shadow:0 6px 20px rgba(0,87,255,.28); transition:transform .12s;
     }
-    .start-btn:active { transform:scale(.98); box-shadow:0 2px 8px rgba(0,87,255,.2); }
+    .start-btn:active { transform:scale(.98); }
+    .limited-note { text-align:center; font-size:8.5px; color:var(--faint); margin-top:9px; font-weight:600; }
 
-    .no-offer-link {
-      text-align:center; margin-top:9px;
-      font-size:10px; color:var(--muted); font-weight:600; cursor:pointer;
+    /* ── Section header — AI Studio style left-accent ── */
+    .section-hdr {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 16px 10px;
     }
-    .no-offer-link span { color:var(--blue); font-weight:700; }
+    .section-left { display:flex; align-items:center; gap:9px; }
+    .section-accent {
+      width:3px; height:18px; border-radius:2px;
+      background:var(--grad); flex-shrink:0;
+    }
+    .section-title { font-size:13px; font-weight:800; color:var(--ink); letter-spacing:-.1px; }
+    .section-link  { font-size:9.5px; font-weight:700; color:var(--blue); cursor:pointer; }
 
-    /* ── Section header ── */
-    .section-hdr { display:flex; align-items:center; justify-content:space-between; padding:16px 16px 8px; }
-    .section-bar  { width:22px; height:2.5px; background:var(--teal); border-radius:2px; margin-bottom:5px; }
-    .section-title { font-size:12.5px; font-weight:900; color:var(--ink); }
-    .section-link  { font-size:10px; font-weight:700; color:var(--blue); cursor:pointer; }
+    /* ── Card base ── */
+    .card {
+      margin:0 14px 10px; border-radius:16px;
+      background:var(--surface); border:1px solid var(--border);
+      box-shadow:0 2px 12px rgba(0,0,0,.05);
+    }
 
-    /* ── Portfolio Tagged (zero state) ── */
+    /* ── Portfolio card ── */
     .port-card {
-      margin: 0 14px 10px;
-      border-radius: 16px;
-      padding: 16px;
-      background: var(--grad);
-      position: relative; overflow:hidden;
+      margin:0 14px 10px; border-radius:18px; padding:16px;
+      background:var(--grad); position:relative; overflow:hidden;
     }
-    .port-watermark {
-      position:absolute; right:-10px; bottom:-10px;
-      font-size:70px; opacity:.07; pointer-events:none;
+    .port-card::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 60% 70% at 90% -10%,rgba(255,255,255,.18) 0%,transparent 70%);
     }
+    .port-watermark { position:absolute; right:-10px; bottom:-10px; font-size:70px; opacity:.07; pointer-events:none; }
     .port-verified {
       display:inline-flex; align-items:center; gap:5px;
-      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
-      border-radius:20px; padding:3px 10px; font-size:9px; font-weight:700; color:rgba(255,255,255,.7);
-      margin-bottom:12px;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.2);
+      border-radius:20px; padding:3px 10px;
+      font-size:9px; font-weight:700; color:rgba(255,255,255,.75); margin-bottom:12px;
     }
-    .port-zero-label { font-size:10px; color:rgba(255,255,255,.5); font-weight:600; margin-bottom:2px; }
-    .port-value { font-size:30px; font-weight:900; color:#fff; letter-spacing:-.6px; line-height:1; }
+    .port-zero-label { font-size:9.5px; color:rgba(255,255,255,.55); font-weight:600; margin-bottom:2px; }
+    .port-value    { font-size:30px; font-weight:900; color:#fff; letter-spacing:-.6px; line-height:1; }
     .port-currency { font-size:13px; color:rgba(255,255,255,.6); font-weight:600; vertical-align:super; margin-right:3px; }
-    .port-gain-zero { font-size:10px; color:rgba(255,255,255,.45); margin-top:4px; font-weight:600; }
-
+    .port-gain-zero { font-size:9.5px; color:rgba(255,255,255,.45); margin-top:4px; font-weight:500; }
     .port-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px; }
-    .port-stat { background:rgba(255,255,255,.1); border-radius:10px; padding:9px 11px; }
+    .port-stat { background:rgba(255,255,255,.12); border-radius:11px; padding:9px 11px; }
     .port-stat-lbl { font-size:8.5px; color:rgba(255,255,255,.5); font-weight:700; text-transform:uppercase; letter-spacing:.3px; margin-bottom:3px; }
     .port-stat-val { font-size:13.5px; font-weight:800; color:rgba(255,255,255,.55); }
-
     .col-row {
       display:flex; align-items:center; justify-content:space-between;
       margin-top:10px; padding:9px 12px;
-      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:10px;
+      background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.14); border-radius:10px;
     }
     .col-lbl  { font-size:9.5px; color:rgba(255,255,255,.5); font-weight:600; }
     .col-hint { font-size:8px; color:rgba(255,255,255,.3); margin-top:1px; }
     .col-val  { font-size:13px; font-weight:800; color:rgba(255,255,255,.4); }
 
-    /* ── Portfolio Untagged ── */
+    /* ── Upload card ── */
     .upload-card {
-      margin: 0 14px 10px;
-      background:var(--surface); border-radius:16px;
-      padding:14px; border:1.5px dashed var(--border);
+      margin:0 14px 10px; border-radius:16px; padding:14px;
+      background:var(--surface); border:1.5px dashed var(--border);
     }
-    .upload-hdr { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .upload-hdr { display:flex; align-items:center; gap:10px; margin-bottom:11px; }
     .upload-hdr-icon { width:38px; height:38px; border-radius:10px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
     .upload-title { font-size:11.5px; font-weight:800; color:var(--ink); }
     .upload-sub   { font-size:9.5px; color:var(--muted); margin-top:1px; }
     .upload-opts  { display:flex; gap:7px; }
     .upload-opt {
       flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
-      padding:10px 6px; border-radius:10px; border:1.5px solid var(--border);
-      background:var(--bg); cursor:pointer; font-family:inherit;
+      padding:10px 6px; border-radius:12px;
+      border:1px solid var(--border); background:var(--bg); cursor:pointer; font-family:inherit;
     }
-    .upload-opt.api { border-color:var(--teal); background:#E6FAF6; }
+    .upload-opt.api { border-color:var(--teal); background:var(--teal-l); }
     .upload-opt-icon { font-size:22px; }
     .upload-opt-lbl { font-size:9px; font-weight:700; color:var(--ink); text-align:center; line-height:1.3; }
-    .upload-opt.api .upload-opt-lbl { color:#007A60; }
+    .upload-opt.api .upload-opt-lbl { color:var(--teal-d); }
     .upload-opt-sub { font-size:8px; color:var(--muted); text-align:center; }
-
-    /* ── Quick Actions ── */
-    .qa-row { display:flex; justify-content:space-around; padding:4px 14px 10px; }
-    .qa-item { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; flex:1; }
-    .qa-icon {
-      width:54px; height:54px; border-radius:16px;
-      display:flex; align-items:center; justify-content:center; font-size:24px;
-    }
-    .qa-lbl { font-size:9.5px; font-weight:700; color:var(--ink); text-align:center; line-height:1.3; }
-    .qa-sub { font-size:8px; color:var(--muted); text-align:center; }
 
     /* ── Divider ── */
     .divider { height:8px; background:var(--bg); }
 
-    /* ── Market ── */
-    .market-card { background:var(--surface); border-radius:16px; margin:0 14px 10px; border:1px solid var(--border); padding:13px 14px; }
-    .market-date { font-size:9px; color:var(--muted); font-weight:600; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
-    .status-chip { font-size:9px; font-weight:800; padding:2px 9px; border-radius:20px; }
+    /* ── Quick Actions — 2×4 icon grid ── */
+    .qa-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+      padding:4px 16px 12px;
+    }
+    .qa-item { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+    .qa-icon {
+      width:52px; height:52px; border-radius:16px;
+      display:flex; align-items:center; justify-content:center; font-size:24px;
+      border:1px solid var(--border); background:var(--surface);
+      box-shadow:0 2px 8px rgba(0,0,0,.05);
+    }
+    .qa-lbl { font-size:9px; font-weight:700; color:var(--ink); text-align:center; line-height:1.3; }
+    .qa-sub { font-size:8px; color:var(--faint); text-align:center; }
+
+    /* ── Market card ── */
+    .market-card { padding:14px 16px; }
+    .market-date { font-size:9px; color:var(--muted); font-weight:600; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+    .status-chip { font-size:8.5px; font-weight:800; padding:3px 9px; border-radius:20px; }
     .chip-open   { background:#D6FAE8; color:#096B3E; }
     .chip-closed { background:#FFE5E5; color:#A80000; }
 
-    .market-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); }
+    .market-row { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); }
     .market-row:last-of-type { border-bottom:none; }
-    .market-name { font-size:11px; font-weight:700; color:var(--ink); }
-    .market-sub  { font-size:8.5px; color:var(--muted); margin-top:1px; }
-    .market-val  { text-align:right; }
+    .market-name  { font-size:11px; font-weight:700; color:var(--ink); }
+    .market-sub   { font-size:8.5px; color:var(--muted); margin-top:1px; }
+    .market-val   { text-align:right; }
     .market-index { font-size:12.5px; font-weight:900; color:var(--ink); }
-    .market-chg { font-size:9.5px; font-weight:700; margin-top:1px; }
-    .up  { color:#0B7A52; }
-    .dn  { color:#C0201E; }
+    .market-chg   { font-size:9px; font-weight:700; margin-top:1px; }
+    .up  { color:var(--success); }
+    .dn  { color:var(--danger); }
 
-    /* Breadth */
     .breadth-block { padding:10px 0 4px; }
-    .breadth-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-    .breadth-bar { height:8px; border-radius:5px; overflow:hidden; display:flex; }
+    .breadth-hdr   { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .breadth-bar   { height:7px; border-radius:5px; overflow:hidden; display:flex; }
     .breadth-counts { display:flex; justify-content:space-between; margin-top:4px; font-size:9px; font-weight:700; }
 
-    /* ── Stock Summary ── */
-    .stock-tabs { display:flex; gap:6px; padding:0 14px; margin-bottom:9px; }
-    .stock-tab { padding:5px 14px; border-radius:20px; font-size:10px; font-weight:700; cursor:pointer; border:none; font-family:inherit; transition:all .15s; }
-    .stock-tab.active { background:var(--blue); color:#fff; }
-    .stock-tab:not(.active) { background:var(--bg); color:var(--muted); }
+    /* ── Stock tabs ── */
+    .stock-tabs { display:flex; gap:6px; padding:0 16px; margin-bottom:10px; }
+    .stock-tab {
+      padding:5px 14px; border-radius:20px; font-size:9.5px; font-weight:700;
+      cursor:pointer; border:1px solid var(--border); font-family:inherit;
+      background:var(--bg); color:var(--muted); transition:all .15s;
+    }
+    .stock-tab.active { background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:0 4px 12px rgba(0,87,255,.25); }
 
-    .stocks-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 14px 6px; scrollbar-width:none; }
+    .stocks-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 16px 6px; scrollbar-width:none; }
     .stocks-scroll::-webkit-scrollbar { display:none; }
-    .stock-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px 12px; min-width:112px; flex-shrink:0; }
+    .stock-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; padding:12px 13px; min-width:112px; flex-shrink:0;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);
+    }
     .stock-sym   { font-size:12.5px; font-weight:900; color:var(--ink); }
     .stock-name  { font-size:8.5px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:92px; }
-    .stock-price { font-size:13px; font-weight:800; margin-top:7px; }
-    .stock-chg   { font-size:9.5px; font-weight:700; margin-top:1px; }
+    .stock-price { font-size:13px; font-weight:800; margin-top:8px; }
+    .stock-chg   { font-size:9px; font-weight:700; margin-top:1px; }
 
     /* ── Metals ── */
     .metals-row { display:flex; gap:8px; margin:10px 14px 0; }
-    .metal-card { flex:1; border-radius:12px; padding:10px 12px; }
-    .metal-card.gold   { background:var(--gold-l); border:1px solid rgba(196,154,10,.25); }
-    .metal-card.silver { background:#F6F8FC; border:1px solid var(--border); }
+    .metal-card { flex:1; border-radius:14px; padding:11px 13px; }
+    .metal-card.gold   { background:var(--gold-l); border:1px solid rgba(196,154,10,.2); }
+    .metal-card.silver { background:var(--bg); border:1px solid var(--border); }
     .metal-lbl   { font-size:9px; font-weight:700; margin-bottom:3px; }
     .metal-price { font-size:13px; font-weight:800; color:var(--ink); }
     .metal-price span { font-size:8.5px; color:var(--muted); font-weight:600; }
     .metal-chg   { font-size:9px; font-weight:700; margin-top:2px; }
 
-    /* ── News ── */
-    .news-card {
-      background:var(--surface); border:1px solid var(--border); border-radius:12px;
-      padding:11px 13px; margin:0 14px 7px;
-      display:flex; gap:10px; align-items:flex-start; cursor:pointer;
+    /* ── News carousel ── */
+    .news-carousel { padding:0 14px; overflow:hidden; }
+    .news-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:8px;
+      opacity:1; transition:opacity .35s ease, transform .35s ease;
     }
-    .news-thumb { width:60px; height:60px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
-    .news-title { font-size:11.5px; font-weight:700; color:var(--ink); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .news-meta  { font-size:9px; color:var(--muted); margin-top:4px; }
+    .news-grid.fade-out { opacity:0; transform:translateY(6px); }
+    .news-grid.fade-in  { opacity:1; transform:translateY(0); }
+    .news-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:14px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);
+    }
+    .news-thumb  { height:76px; display:flex; align-items:center; justify-content:center; font-size:32px; flex-shrink:0; }
+    .news-body   { padding:9px 10px 10px; }
+    .news-source { font-size:8px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--teal-d); margin-bottom:4px; }
+    .news-title  { font-size:10.5px; font-weight:700; color:var(--ink); line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .news-meta   { font-size:8.5px; color:var(--muted); margin-top:5px; font-weight:500; }
+    .news-dots   { display:flex; align-items:center; justify-content:center; gap:5px; margin-top:10px; }
+    .news-dot    { width:5px; height:5px; border-radius:50%; background:var(--border); transition:all .3s; cursor:pointer; }
+    .news-dot.active { width:16px; border-radius:3px; background:var(--blue); }
 
     /* ── IPO ── */
     .ipo-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 14px 4px; scrollbar-width:none; }
     .ipo-scroll::-webkit-scrollbar { display:none; }
-    .ipo-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 13px; min-width:155px; flex-shrink:0; }
+    .ipo-card  { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:13px 14px; min-width:158px; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,.04); }
     .ipo-type-lbl { font-size:8.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; margin-bottom:4px; }
     .ipo-type-lbl.ipo    { color:var(--blue); }
     .ipo-type-lbl.fpo    { color:#7C3AED; }
     .ipo-type-lbl.rights { color:var(--gold); }
-    .ipo-name    { font-size:11.5px; font-weight:800; color:var(--ink); line-height:1.3; }
-    .ipo-dates   { font-size:9px; color:var(--muted); margin-top:3px; }
-    .ipo-status  { font-size:9.5px; font-weight:700; margin-top:4px; }
-    .ipo-btn { margin-top:9px; width:100%; padding:6px 0; border-radius:8px; border:none; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; color:#fff; }
+    .ipo-name   { font-size:11.5px; font-weight:800; color:var(--ink); line-height:1.3; }
+    .ipo-dates  { font-size:9px; color:var(--muted); margin-top:3px; }
+    .ipo-status { font-size:9.5px; font-weight:700; margin-top:4px; }
+    .ipo-btn    { margin-top:9px; width:100%; padding:7px 0; border-radius:10px; border:none; font-size:10px; font-weight:800; cursor:pointer; font-family:inherit; color:#fff; }
 
     /* ── Learn ── */
     .learn-scroll { display:flex; gap:8px; overflow-x:auto; padding:0 14px 4px; scrollbar-width:none; }
     .learn-scroll::-webkit-scrollbar { display:none; }
-    .learn-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; min-width:140px; flex-shrink:0; cursor:pointer; }
+    .learn-card  { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; min-width:140px; flex-shrink:0; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.04); }
     .learn-thumb { height:74px; display:flex; align-items:center; justify-content:center; font-size:32px; }
     .learn-body  { padding:8px 10px; }
     .learn-type  { font-size:8px; font-weight:800; color:var(--teal-d); text-transform:uppercase; letter-spacing:.4px; }
@@ -393,7 +349,7 @@
       padding:0 4px; z-index:100;
     }
     .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:7px 0; }
-    .nav-icon { font-size:21px; }
+    .nav-icon { font-size:20px; }
     .nav-lbl  { font-size:9px; font-weight:700; color:var(--muted); }
     .nav-item.active .nav-lbl { color:var(--blue); }
     .nav-pip  { width:5px; height:5px; border-radius:50%; background:var(--teal); }
@@ -404,14 +360,12 @@
 <div class="phone">
  <div class="phone-inner">
 
-  <!-- Status Bar -->
   <div class="status-bar"><span>9:41</span><span>●●● ▲ 🔋</span></div>
 
   <div class="scroll">
 
    <!-- ── HERO ── -->
    <div class="hero">
-    <!-- App Bar -->
     <div class="app-bar">
      <div class="brand">
       <div class="logo-box">📈</div>
@@ -425,117 +379,49 @@
       <div class="avatar">R</div>
      </div>
     </div>
-
-    <!-- Greeting -->
-    <div class="greet-label">Good Morning</div>
-    <div class="greet-name">Ram Bahadur 👋</div>
-    <div class="badge-row">
-     <span class="badge badge-new">🆕 New Member</span>
-     <span class="badge badge-kyc">KYC Pending ⚡</span>
-     <span class="badge badge-new">Profile 0%</span>
+    <div class="greet-wrap">
+     <div class="greet-label">Good Morning</div>
+     <div class="greet-name">Ram Bahadur 👋</div>
+     <div class="badge-row">
+      <span class="badge badge-new">🆕 New Member</span>
+      <span class="badge badge-kyc">KYC Pending ⚡</span>
+      <span class="badge badge-pending">Profile 0%</span>
+     </div>
+     <div class="tagline">"Democratize investing — empower individuals to prosper and progress"</div>
     </div>
-    <div class="tagline">"To democratize investing — empower individuals to prosper and progress"</div>
    </div>
 
    <!-- ── ACCOUNT CREATION CARD ── -->
    <div class="create-card">
     <div class="create-accent"></div>
     <div class="create-inner">
-
-     <!-- Header -->
-     <div class="create-hdr">
-      <div class="create-hdr-left">
+     <div class="offer-row">
+      <div class="offer-icon">💼</div>
+      <div class="offer-body">
        <div class="create-eyebrow">Investment Account Setup</div>
-       <div class="create-title">Open Your Account</div>
+       <div class="offer-headline">No DMAT / TMS account?</div>
+       <div class="offer-sub">Open with us — <strong>100% free of cost</strong></div>
       </div>
-      <div class="offer-badge">🎁 &nbsp;Limited Offer</div>
+      <div class="free-stamp">FREE</div>
      </div>
-
-     <!-- Stepper -->
-     <div class="stepper">
-
-      <!-- Step 1 — Done -->
-      <div class="stepper-row">
-       <div class="step-track">
-        <div class="step-circle done">✓</div>
-        <div class="step-line done"></div>
-       </div>
-       <div class="step-content">
-        <div class="step-label-row">
-         <div class="step-label done">Register Account</div>
-         <div class="step-badge-done">Completed</div>
-        </div>
-        <div class="step-sub">Mobile verified &amp; account created</div>
-       </div>
-      </div>
-
-      <!-- Step 2 — Current -->
-      <div class="stepper-row">
-       <div class="step-track">
-        <div class="step-circle curr">2</div>
-        <div class="step-line curr"></div>
-       </div>
-       <div class="step-content">
-        <div class="step-label-row">
-         <div class="step-label curr">Complete KYC</div>
-         <div class="step-badge-curr">In Progress</div>
-        </div>
-        <div class="step-sub">Upload citizenship · Selfie · e-Signature</div>
-       </div>
-      </div>
-
-      <!-- Step 3 — Todo -->
-      <div class="stepper-row">
-       <div class="step-track">
-        <div class="step-circle todo">3</div>
-        <div class="step-line todo"></div>
-       </div>
-       <div class="step-content">
-        <div class="step-label-row">
-         <div class="step-label todo">Link TMS Account</div>
-        </div>
-        <div class="step-sub">Connect to NEPSE trading system</div>
-       </div>
-      </div>
-
-      <!-- Step 4 — Todo -->
-      <div class="stepper-row">
-       <div class="step-track">
-        <div class="step-circle todo">4</div>
-       </div>
-       <div class="step-content">
-        <div class="step-label-row">
-         <div class="step-label todo">Fund Your Account</div>
-        </div>
-        <div class="step-sub">Add collateral to start trading</div>
-       </div>
-      </div>
-
-     </div><!-- /stepper -->
-
-     <!-- Progress -->
-     <div class="kyc-progress-wrap">
+     <div class="kyc-progress-wrap" style="margin-bottom:13px">
       <div class="kyc-progress-meta">
        <div class="kyc-progress-label">Overall Progress</div>
-       <div class="kyc-progress-pct">20%</div>
+       <div style="display:flex;align-items:center;gap:8px">
+        <span class="kyc-time">⏱ &nbsp;~3 min</span>
+        <span class="kyc-progress-pct">20%</span>
+       </div>
       </div>
       <div class="kyc-track"><div class="kyc-fill"></div></div>
-      <div class="kyc-time">⏱ &nbsp;Estimated ~8 minutes to complete</div>
      </div>
-
-     <!-- CTA -->
-     <button class="start-btn">⚡ &nbsp;Continue KYC &nbsp;→</button>
-     <div class="no-offer-link">No promo code? &nbsp;<span>Continue without offer</span></div>
-
+     <button class="start-btn">⚡ &nbsp;Open Free Account &nbsp;→</button>
+     <div class="limited-note">🎁 &nbsp;Limited offer · Zero brokerage for first 3 months</div>
     </div>
    </div>
 
-   <!-- ── TAGGED PORTFOLIO (Zero State) ── -->
+   <!-- ── PORTFOLIO (Zero state) ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">My Portfolio</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">My Portfolio</div></div>
     <div class="section-link">Details →</div>
    </div>
 
@@ -543,33 +429,22 @@
     <div class="port-watermark">📊</div>
     <div class="port-verified">⏳ &nbsp;Pending TMS Link · Not Active</div>
     <div class="port-zero-label">Total Portfolio Value</div>
-    <div class="port-value-row" style="display:flex;align-items:baseline;gap:3px">
+    <div style="display:flex;align-items:baseline;gap:3px">
      <span class="port-currency">NPR</span>
      <span class="port-value">0.00</span>
     </div>
     <div class="port-gain-zero">Today's gain / loss will appear once trading begins</div>
-
     <div class="port-grid">
-     <div class="port-stat">
-      <div class="port-stat-lbl">Total Invested</div>
-      <div class="port-stat-val">NPR 0.00</div>
-     </div>
-     <div class="port-stat">
-      <div class="port-stat-lbl">Today's P&amp;L</div>
-      <div class="port-stat-val">— —</div>
-     </div>
+     <div class="port-stat"><div class="port-stat-lbl">Total Invested</div><div class="port-stat-val">NPR 0.00</div></div>
+     <div class="port-stat"><div class="port-stat-lbl">Today's P&amp;L</div><div class="port-stat-val">— —</div></div>
     </div>
-
     <div class="col-row">
-     <div>
-      <div class="col-lbl">Collateral Balance</div>
-      <div class="col-hint">Receivable / Payable to Broker</div>
-     </div>
+     <div><div class="col-lbl">Collateral Balance</div><div class="col-hint">Receivable / Payable to Broker</div></div>
      <div class="col-val">NPR 0.00</div>
     </div>
    </div>
 
-   <!-- ── UNTAGGED PORTFOLIO ── -->
+   <!-- ── IMPORT HOLDINGS ── -->
    <div class="upload-card">
     <div class="upload-hdr">
      <div class="upload-hdr-icon">📂</div>
@@ -579,21 +454,9 @@
      </div>
     </div>
     <div class="upload-opts">
-     <button class="upload-opt">
-      <span class="upload-opt-icon">📊</span>
-      <span class="upload-opt-lbl">MeroShare Excel</span>
-      <span class="upload-opt-sub">Upload .xls</span>
-     </button>
-     <button class="upload-opt">
-      <span class="upload-opt-icon">📋</span>
-      <span class="upload-opt-lbl">TMS Excel</span>
-      <span class="upload-opt-sub">Upload .xls</span>
-     </button>
-     <button class="upload-opt api">
-      <span class="upload-opt-icon">🔗</span>
-      <span class="upload-opt-lbl">MeroShare API</span>
-      <span class="upload-opt-sub">Auto-sync</span>
-     </button>
+     <button class="upload-opt"><span class="upload-opt-icon">📊</span><span class="upload-opt-lbl">MeroShare Excel</span><span class="upload-opt-sub">Upload .xls</span></button>
+     <button class="upload-opt"><span class="upload-opt-icon">📋</span><span class="upload-opt-lbl">TMS Excel</span><span class="upload-opt-sub">Upload .xls</span></button>
+     <button class="upload-opt api"><span class="upload-opt-icon">🔗</span><span class="upload-opt-lbl">MeroShare API</span><span class="upload-opt-sub">Auto-sync</span></button>
     </div>
    </div>
 
@@ -601,91 +464,49 @@
 
    <!-- ── QUICK ACTIONS ── -->
    <div class="section-hdr" style="padding-bottom:10px">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">Quick Actions</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">Quick Actions</div></div>
    </div>
-
-   <div class="qa-row">
-    <div class="qa-item">
-     <div class="qa-icon" style="background:#E5EEFF">📈</div>
-     <div class="qa-lbl">Buy / Sell</div>
-     <div class="qa-sub">TMS →</div>
-    </div>
-    <div class="qa-item">
-     <div class="qa-icon" style="background:#E5FAF5">💰</div>
-     <div class="qa-lbl">Load Collateral</div>
-     <div class="qa-sub">In-app</div>
-    </div>
-    <div class="qa-item">
-     <div class="qa-icon" style="background:#FBF5DC">🏦</div>
-     <div class="qa-lbl">Broker Settlement</div>
-     <div class="qa-sub">In-app</div>
-    </div>
-    <div class="qa-item">
-     <div class="qa-icon" style="background:#F0ECFF">🏢</div>
-     <div class="qa-lbl">IPO Apply</div>
-     <div class="qa-sub">MeroShare →</div>
-    </div>
+   <div class="qa-grid">
+    <div class="qa-item"><div class="qa-icon" style="background:var(--blue-l)">📈</div><div class="qa-lbl">Buy / Sell</div><div class="qa-sub">TMS →</div></div>
+    <div class="qa-item"><div class="qa-icon" style="background:var(--teal-l)">💰</div><div class="qa-lbl">Load Collateral</div><div class="qa-sub">In-app</div></div>
+    <div class="qa-item"><div class="qa-icon" style="background:var(--gold-l)">🏦</div><div class="qa-lbl">Settlement</div><div class="qa-sub">In-app</div></div>
+    <div class="qa-item"><div class="qa-icon" style="background:#F0ECFF">🏢</div><div class="qa-lbl">IPO Apply</div><div class="qa-sub">MeroShare →</div></div>
    </div>
 
    <div class="divider"></div>
 
    <!-- ── MARKET AT A GLANCE ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">Market at a Glance</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">Market at a Glance</div></div>
     <div style="display:flex;align-items:center;gap:7px">
      <span class="status-chip chip-open">● Open</span>
      <span class="section-link">More →</span>
     </div>
    </div>
 
-   <div class="market-card">
-    <div class="market-date">
-     <span>Sun, 3 Shrawan 2082 B.S. · Regular Session</span>
-    </div>
-
+   <div class="card market-card">
+    <div class="market-date"><span>Sun, 3 Shrawan 2082 B.S. · Regular Session</span></div>
     <div class="market-row">
      <div><div class="market-name">NEPSE Index</div><div class="market-sub">Nepal Stock Exchange</div></div>
-     <div class="market-val">
-      <div class="market-index">2,847.13</div>
-      <div class="market-chg up">▲ +18.45 pts &nbsp;(+0.65%)</div>
-     </div>
+     <div class="market-val"><div class="market-index">2,847.13</div><div class="market-chg up">▲ +18.45 pts &nbsp;(+0.65%)</div></div>
     </div>
     <div class="market-row">
      <div><div class="market-name">Sensitive Index</div><div class="market-sub">Large cap segment</div></div>
-     <div class="market-val">
-      <div class="market-index">398.22</div>
-      <div class="market-chg up">▲ +2.14 pts &nbsp;(+0.54%)</div>
-     </div>
+     <div class="market-val"><div class="market-index">398.22</div><div class="market-chg up">▲ +2.14 pts &nbsp;(+0.54%)</div></div>
     </div>
     <div class="market-row">
      <div><div class="market-name">Float Index</div><div class="market-sub">Free float market</div></div>
-     <div class="market-val">
-      <div class="market-index">196.87</div>
-      <div class="market-chg dn">▼ −0.92 pts &nbsp;(−0.47%)</div>
-     </div>
+     <div class="market-val"><div class="market-index">196.87</div><div class="market-chg dn">▼ −0.92 pts &nbsp;(−0.47%)</div></div>
     </div>
     <div class="market-row" style="border-bottom:none">
      <div><div class="market-name">Turnover</div><div class="market-sub up">▲ +12.4% vs yesterday</div></div>
-     <div class="market-val">
-      <div class="market-index">NPR 6.8B</div>
-      <div class="market-chg up">▲ +12.4%</div>
-     </div>
+     <div class="market-val"><div class="market-index">NPR 6.8B</div><div class="market-chg up">▲ +12.4%</div></div>
     </div>
-
-    <!-- Market Breadth -->
     <div class="breadth-block" style="border-top:1px solid var(--border)">
      <div class="breadth-hdr">
       <div class="market-name">Market Breadth</div>
       <div style="display:flex;gap:10px;font-size:9px;font-weight:700">
-       <span class="up">↑ 142</span>
-       <span style="color:var(--muted)">→ 38</span>
-       <span class="dn">↓ 96</span>
+       <span class="up">↑ 142</span><span style="color:var(--muted)">→ 38</span><span class="dn">↓ 96</span>
       </div>
      </div>
      <div class="breadth-bar">
@@ -703,22 +524,17 @@
 
    <!-- ── STOCK SUMMARY ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">Stock Summary</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">Stock Summary</div></div>
     <div class="section-link">Full list →</div>
    </div>
-
    <div class="stock-tabs">
     <button class="stock-tab active" onclick="switchTab(this,'gainers')">Top Gainers</button>
     <button class="stock-tab" onclick="switchTab(this,'losers')">Top Losers</button>
     <button class="stock-tab" onclick="switchTab(this,'turnover')">Turnover</button>
    </div>
-
    <div class="stocks-scroll" id="stock-list"></div>
 
-   <!-- ── GOLD & SILVER ── -->
+   <!-- ── METALS ── -->
    <div class="metals-row" style="margin-bottom:10px">
     <div class="metal-card gold">
      <div class="metal-lbl" style="color:var(--gold)">🥇 Gold (Fine)</div>
@@ -736,46 +552,21 @@
 
    <!-- ── MARKET NEWS ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">Market News</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">Market News</div></div>
     <div class="section-link">All →</div>
    </div>
-
-   <div class="news-card">
-    <div class="news-thumb" style="background:#E5EEFF">📰</div>
-    <div style="flex:1;min-width:0">
-     <div class="news-title">NEPSE rises 18 points amid banking sector rally and FII buying</div>
-     <div class="news-meta">ShareSansar · 2 hrs ago</div>
-    </div>
-   </div>
-   <div class="news-card">
-    <div class="news-thumb" style="background:#FBF5DC">📊</div>
-    <div style="flex:1;min-width:0">
-     <div class="news-title">NRB raises repo rate — impact on commercial bank lending capacity</div>
-     <div class="news-meta">SMTM Info · 4 hrs ago</div>
-    </div>
-   </div>
-   <div class="news-card">
-    <div class="news-thumb" style="background:#E5FAF5">🏦</div>
-    <div style="flex:1;min-width:0">
-     <div class="news-title">Hydropower sector shows resilience as Q4 results beat expectations</div>
-     <div class="news-meta">Mero Lagani · 6 hrs ago</div>
-    </div>
+   <div class="news-carousel">
+    <div class="news-grid" id="news-grid"></div>
+    <div class="news-dots" id="news-dots"></div>
    </div>
 
    <div class="divider"></div>
 
    <!-- ── IPO / FPO / RIGHTS ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">IPO / FPO / Rights</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">IPO / FPO / Rights</div></div>
     <div class="section-link">All listings →</div>
    </div>
-
    <div class="ipo-scroll">
     <div class="ipo-card">
      <div class="ipo-type-lbl ipo">● IPO</div>
@@ -804,30 +595,14 @@
 
    <!-- ── LEARN & INVEST ── -->
    <div class="section-hdr">
-    <div>
-     <div class="section-bar"></div>
-     <div class="section-title">Learn &amp; Invest</div>
-    </div>
+    <div class="section-left"><div class="section-accent"></div><div class="section-title">Learn &amp; Invest</div></div>
     <div class="section-link">See all →</div>
    </div>
-
    <div class="learn-scroll">
-    <div class="learn-card">
-     <div class="learn-thumb" style="background:#E5EEFF">📹</div>
-     <div class="learn-body"><div class="learn-type">▶ Video</div><div class="learn-title">How to read a balance sheet</div></div>
-    </div>
-    <div class="learn-card">
-     <div class="learn-thumb" style="background:#FBF5DC">📰</div>
-     <div class="learn-body"><div class="learn-type">Article</div><div class="learn-title">P/E ratio explained for NEPSE</div></div>
-    </div>
-    <div class="learn-card">
-     <div class="learn-thumb" style="background:#E5FAF5">🎓</div>
-     <div class="learn-body"><div class="learn-type">Course</div><div class="learn-title">Beginner's guide to NEPSE investing</div></div>
-    </div>
-    <div class="learn-card">
-     <div class="learn-thumb" style="background:#F0ECFF">📊</div>
-     <div class="learn-body"><div class="learn-type">▶ Video</div><div class="learn-title">Technical analysis basics</div></div>
-    </div>
+    <div class="learn-card"><div class="learn-thumb" style="background:var(--blue-l)">📹</div><div class="learn-body"><div class="learn-type">▶ Video</div><div class="learn-title">How to read a balance sheet</div></div></div>
+    <div class="learn-card"><div class="learn-thumb" style="background:var(--gold-l)">📰</div><div class="learn-body"><div class="learn-type">Article</div><div class="learn-title">P/E ratio explained for NEPSE</div></div></div>
+    <div class="learn-card"><div class="learn-thumb" style="background:var(--teal-l)">🎓</div><div class="learn-body"><div class="learn-type">Course</div><div class="learn-title">Beginner's guide to NEPSE investing</div></div></div>
+    <div class="learn-card"><div class="learn-thumb" style="background:#F0ECFF">📊</div><div class="learn-body"><div class="learn-type">▶ Video</div><div class="learn-title">Technical analysis basics</div></div></div>
    </div>
 
    <div style="height:20px"></div>
@@ -840,22 +615,10 @@
     <div class="nav-pip"></div>
     <div class="nav-lbl" style="color:var(--blue)">Home</div>
    </div>
-   <div class="nav-item">
-    <div class="nav-icon">📊</div>
-    <div class="nav-lbl">Market</div>
-   </div>
-   <div class="nav-item">
-    <div class="nav-icon">💼</div>
-    <div class="nav-lbl">Invest</div>
-   </div>
-   <div class="nav-item">
-    <div class="nav-icon">🎓</div>
-    <div class="nav-lbl">Learn</div>
-   </div>
-   <div class="nav-item">
-    <div class="nav-icon">☰</div>
-    <div class="nav-lbl">More</div>
-   </div>
+   <div class="nav-item"><div class="nav-icon">📊</div><div class="nav-lbl">Market</div></div>
+   <div class="nav-item"><div class="nav-icon">💼</div><div class="nav-lbl">Invest</div></div>
+   <div class="nav-item"><div class="nav-icon">🎓</div><div class="nav-lbl">Learn</div></div>
+   <div class="nav-item"><div class="nav-icon">☰</div><div class="nav-lbl">More</div></div>
   </div>
 
  </div>
@@ -871,11 +634,11 @@
    { sym:'SBL',    name:'Sunrise Bank Ltd.',      price:'192',   chg:'+10.00',  pct:'+5.49%', up:true },
   ],
   losers: [
-   { sym:'GBIME', name:'Global IME Bank',        price:'294', chg:'−18.00', pct:'−5.77%', up:false },
-   { sym:'NICA',  name:'NIC Asia Bank',           price:'428', chg:'−24.00', pct:'−5.31%', up:false },
-   { sym:'ADBL',  name:'Agricultural Dev Bank',   price:'356', chg:'−18.00', pct:'−4.81%', up:false },
-   { sym:'HIDCL', name:'HIDCL',                   price:'162', chg:'−7.50',  pct:'−4.43%', up:false },
-   { sym:'PRVU',  name:'Prabhu Bank Ltd.',         price:'218', chg:'−9.00',  pct:'−3.96%', up:false },
+   { sym:'GBIME', name:'Global IME Bank',       price:'294', chg:'−18.00', pct:'−5.77%', up:false },
+   { sym:'NICA',  name:'NIC Asia Bank',          price:'428', chg:'−24.00', pct:'−5.31%', up:false },
+   { sym:'ADBL',  name:'Agricultural Dev Bank',  price:'356', chg:'−18.00', pct:'−4.81%', up:false },
+   { sym:'HIDCL', name:'HIDCL',                  price:'162', chg:'−7.50',  pct:'−4.43%', up:false },
+   { sym:'PRVU',  name:'Prabhu Bank Ltd.',        price:'218', chg:'−9.00',  pct:'−3.96%', up:false },
   ],
   turnover: [
    { sym:'NABIL',  name:'Nabil Bank',           price:'1,284', chg:'NPR 420M', pct:'+6.82%', up:true,  tv:true },
@@ -903,6 +666,63 @@
  }
 
  renderStocks('gainers');
+
+ /* ── News Carousel ── */
+ const NEWS = [
+  { emoji:'📰', bg:'#EEF3FF', source:'ShareSansar', title:'NEPSE rises 18 points amid banking sector rally and FII buying', time:'2 hrs ago' },
+  { emoji:'📊', bg:'#FBF5DC', source:'SMTM Info',   title:'NRB raises repo rate — impact on commercial bank lending capacity', time:'4 hrs ago' },
+  { emoji:'🏦', bg:'#E6FAF6', source:'Mero Lagani', title:'Hydropower sector shows resilience as Q4 results beat expectations', time:'6 hrs ago' },
+  { emoji:'📈', bg:'#F0ECFF', source:'ShareSansar', title:'Banking sector leads NEPSE recovery after three-day correction', time:'8 hrs ago' },
+  { emoji:'🏢', bg:'#FFF0E5', source:'SMTM Info',   title:'New IPO regulations: SEBON tightens listing norms for FY 2082', time:'10 hrs ago' },
+  { emoji:'💹', bg:'#EEF3FF', source:'Mero Lagani', title:'Foreign institutional investors increase Nepal equity exposure by 12%', time:'12 hrs ago' },
+ ];
+ let newsPage = 0, newsTimer = null;
+ const PAGE_SIZE = 2;
+
+ function renderNews(page, animate) {
+  const grid = document.getElementById('news-grid');
+  const dots = document.getElementById('news-dots');
+  const totalPages = Math.ceil(NEWS.length / PAGE_SIZE);
+  if (animate) { grid.classList.add('fade-out'); }
+  setTimeout(() => {
+   const start = page * PAGE_SIZE;
+   grid.innerHTML = NEWS.slice(start, start + PAGE_SIZE).map(n => `
+    <div class="news-card">
+     <div class="news-thumb" style="background:${n.bg}">${n.emoji}</div>
+     <div class="news-body">
+      <div class="news-source">${n.source}</div>
+      <div class="news-title">${n.title}</div>
+      <div class="news-meta">${n.time}</div>
+     </div>
+    </div>`).join('');
+   dots.innerHTML = Array.from({length: totalPages}, (_, i) =>
+    `<div class="news-dot${i === page ? ' active' : ''}" onclick="goNewsPage(${i})"></div>`
+   ).join('');
+   if (animate) {
+    grid.classList.remove('fade-out');
+    grid.classList.add('fade-in');
+    setTimeout(() => grid.classList.remove('fade-in'), 350);
+   }
+  }, animate ? 300 : 0);
+ }
+
+ function goNewsPage(page) {
+  newsPage = page;
+  clearInterval(newsTimer);
+  renderNews(page, true);
+  startNewsTimer();
+ }
+
+ function startNewsTimer() {
+  const totalPages = Math.ceil(NEWS.length / PAGE_SIZE);
+  newsTimer = setInterval(() => {
+   newsPage = (newsPage + 1) % totalPages;
+   renderNews(newsPage, true);
+  }, 3500);
+ }
+
+ renderNews(0, false);
+ startNewsTimer();
 </script>
 
 </body>
