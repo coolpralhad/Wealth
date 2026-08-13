@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Employee Verification — Broker 61</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Unlock Your Trading Limit — Bhole Ganesh Securities</title>
   <style>
     :root {
       --blue:  #0057FF;
@@ -17,80 +19,273 @@
     * { box-sizing:border-box; margin:0; padding:0; }
 
     body {
-      min-height:100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--grad);
-      display:flex; flex-direction:column;
-      align-items:center; justify-content:center;
-      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
-      padding:24px 16px 40px;
-      position:relative; overflow-x:hidden;
+      display: flex; flex-direction: column; align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      padding: 0 0 env(safe-area-inset-bottom, 0px);
+      position: relative; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
     }
     body::before {
       content:''; position:fixed; inset:0; pointer-events:none;
       background:
-        radial-gradient(ellipse 70% 60% at 10% 20%, rgba(255,255,255,.15) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(0,0,0,.08) 0%, transparent 60%);
+        radial-gradient(circle 320px at 10% 15%,  rgba(255,255,255,.12) 0%, transparent 70%),
+        radial-gradient(circle 280px at 90% 80%,  rgba(0,0,0,.12)       0%, transparent 70%),
+        radial-gradient(circle 200px at 85% 10%,  rgba(0,184,156,.2)    0%, transparent 60%),
+        radial-gradient(circle 180px at 15% 85%,  rgba(26,63,163,.25)   0%, transparent 60%);
+    }
+
+    /* ── Wrapper ── */
+    .page-wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
+
+    /* ── Brand block ── */
+    .brand-block {
+      width: 100%;
+      padding: calc(env(safe-area-inset-top, 20px) + 12px) 20px 12px;
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .logo-wrap {
+      width: 60px; height: 60px; border-radius: 12px; flex-shrink: 0;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 5px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.25), 0 0 0 3px rgba(255,255,255,.3);
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-info { display: flex; flex-direction: column; gap: 7px; }
+    .brand-name {
+      font-size: 18px; font-weight: 900; color: #fff;
+      letter-spacing: -.4px; line-height: 1.2;
+    }
+    .brand-sub {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 10px; font-weight: 800; color: rgba(255,255,255,.9);
+      text-transform: uppercase; letter-spacing: .5px; width: fit-content;
+    }
+
+    /* ── Divider + Headline ── */
+    .divider-wave { width: 100%; overflow: hidden; line-height: 0; margin-bottom: -2px; }
+    .divider-wave svg { display: block; width: 100%; }
+
+    .headline-block {
+      width: 100%; background: #fff;
+      padding: 14px 20px 14px; text-align: center;
+    }
+    #hl-success { padding-bottom: 4px; }
+
+    /* ── Congratulations screen: compact to fit iPhone 15 Pro 759px usable ── */
+    body.success-active { overflow: hidden; height: 100vh; height: 100dvh; }
+    .success-active { overflow: hidden; }
+
+    /* Brand */
+    .success-active .brand-block { padding-top: calc(env(safe-area-inset-top, 20px) + 6px); padding-bottom: 8px; }
+    .success-active .logo-wrap   { width: 44px; height: 44px; border-radius: 9px; }
+    .success-active .brand-name  { font-size: 15px; }
+    .success-active .brand-info  { gap: 5px; }
+
+    /* Wave */
+    .success-active .divider-wave svg { height: 18px; }
+
+    /* Headline */
+    .success-active .headline-block      { padding: 12px 20px 14px; }
+    .success-active .hl-eyebrow          { margin-bottom: 4px; }
+    .success-active .hl-title            { font-size: 20px; }
+    .success-active #hl-success > p      { font-size: 11px; margin-top: 5px; margin-bottom: 10px; line-height: 1.5; }
+
+    /* Limit block */
+    .success-active .hl-limit-block      { padding: 9px 12px; border-radius: 12px; }
+    .success-active .hl-limit-sparkles   { display: none; }
+    .success-active .hl-limit-block::before,
+    .success-active .hl-limit-block::after { font-size: 14px; top: 4px; }
+    .success-active .hl-limit-label      { font-size: 10px; margin-bottom: 3px; }
+    .success-active .hl-limit-amount     { font-size: 26px; margin-bottom: 1px; }
+    .success-active .hl-limit-sub        { font-size: 9px; }
+
+    /* Card body */
+    .success-active .success-body        { padding: 12px 20px 14px; gap: 8px; }
+
+    /* CTA */
+    .success-active .cta-block           { padding: 10px 14px; }
+    .success-active .cta-heading         { font-size: 12px; margin-bottom: 2px; }
+    .success-active .cta-sub             { font-size: 10px; }
+
+    /* T&C */
+    .success-active .tnc-note            { padding-top: 8px; }
+    .success-active .tnc-heading         { font-size: 9px; margin-bottom: 5px; }
+    .success-active .tnc-list            { gap: 4px; margin-bottom: 7px; }
+    .success-active .tnc-list li         { font-size: 9.5px; line-height: 1.45; }
+    .success-active .tnc-list li::before { min-width: 15px; height: 15px; font-size: 8px; margin-top: 0; }
+
+    /* Contact */
+    .success-active .tnc-contact         { padding: 8px 10px; gap: 5px; }
+    .success-active .tnc-contact-line    { gap: 6px; }
+    .success-active .tnc-contact-name    { font-size: 10px; }
+    .success-active .tnc-contact-role    { font-size: 9px; }
+    .success-active .tnc-contact-item    { font-size: 9.5px; gap: 4px; overflow: hidden; }
+    .success-active .tnc-contact-item span { font-size: 11px; flex-shrink: 0; }
+    .hl-eyebrow {
+      font-size: 10px; font-weight: 800; color: var(--teal);
+      text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .hl-eyebrow::before, .hl-eyebrow::after {
+      content: ''; width: 24px; height: 2px; border-radius: 2px;
+      background: linear-gradient(to right, transparent, var(--teal));
+    }
+    .hl-eyebrow::after { background: linear-gradient(to left, transparent, var(--teal)); }
+    .hl-title {
+      font-size: 26px; font-weight: 900; color: var(--ink);
+      letter-spacing: -.6px; line-height: 1.18; margin-bottom: 0;
+    }
+    .hl-title em {
+      font-style: normal;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hl-limit-block {
+      background: linear-gradient(135deg, #fffbea 0%, #f0fff9 100%);
+      border: 1.5px solid rgba(200,153,10,.3);
+      border-radius: 16px; padding: 16px 18px; text-align: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(200,153,10,.12), 0 0 0 4px rgba(200,153,10,.06);
+    }
+    .hl-limit-block::before {
+      content: '🎊'; position: absolute; top: 6px; left: 10px;
+      font-size: 18px; opacity: .7;
+    }
+    .hl-limit-block::after {
+      content: '🎊'; position: absolute; top: 6px; right: 10px;
+      font-size: 18px; opacity: .7; transform: scaleX(-1);
+    }
+    .hl-limit-sparkles {
+      font-size: 18px; letter-spacing: 4px; margin-bottom: 6px; display: block;
+    }
+    .hl-limit-label { font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.5; margin-bottom: 6px; }
+    .hl-limit-amount {
+      font-size: 34px; font-weight: 900; letter-spacing: -.8px;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1.1; margin-bottom: 4px;
+      display: inline-block;
+      animation: limitEntry .6s cubic-bezier(.34,1.56,.64,1) both,
+                 limitPulse 2.4s ease-in-out 0.8s infinite;
+    }
+    @keyframes limitEntry {
+      from { transform: scale(.4); opacity: 0; }
+      to   { transform: scale(1);  opacity: 1; }
+    }
+    @keyframes limitPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+
+    /* "Congratulations," + emp name — zoom out from 3x to normal */
+    .congrats-text {
+      display: inline-block;
+      animation: zoomIn3x .7s cubic-bezier(.34,1.56,.64,1) 0s both;
+    }
+    #s-name {
+      display: inline-block;
+      animation: zoomIn3x .7s cubic-bezier(.34,1.56,.64,1) .18s both,
+                 nameBreathe 3s ease-in-out 1s infinite;
+    }
+    @keyframes zoomIn3x {
+      0%   { transform: scale(0.1); opacity: 0; }
+      60%  { opacity: 1; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    @keyframes nameBreathe {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.04); }
+    }
+    .hl-limit-sub {
+      font-size: 11px; font-weight: 700; color: #C8990A;
+      background: rgba(200,153,10,.1); border-radius: 20px;
+      display: inline-block; padding: 2px 10px; margin-top: 2px;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 9999;
     }
 
     /* ── Card ── */
     .card {
-      width:100%; max-width:400px; position:relative; z-index:1;
-      background:#fff; border-radius:24px;
-      box-shadow:0 24px 64px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.08);
-      overflow:hidden;
+      width: 100%; position: relative; z-index: 1;
+      background: #fff;
+      box-shadow: 0 24px 64px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.06);
+      overflow: hidden;
     }
 
-    .card-accent { height:4px; background:var(--grad); }
-    .card-body   { padding:28px 24px 24px; }
-
-    /* Logo */
-    .logo-row { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
-    .logo-box {
-      width:44px; height:44px; border-radius:14px;
-      background:var(--grad);
-      display:flex; align-items:center; justify-content:center;
-      font-size:24px; flex-shrink:0;
-      box-shadow:0 4px 14px rgba(0,87,255,.3);
-    }
-    .logo-text  { font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-.4px; }
-    .logo-sub   { font-size:9px; font-weight:700; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-top:1px; }
+    .card-accent { height: 3px; background: var(--grad); }
+    .card-body   { padding: 16px 20px 16px; }
 
     /* Headings */
-    .form-title { font-size:20px; font-weight:900; color:var(--ink); letter-spacing:-.4px; margin-bottom:4px; }
-    .form-sub   { font-size:12px; color:var(--muted); margin-bottom:24px; line-height:1.5; }
+    .form-title { font-size: 19px; font-weight: 900; color: var(--ink); letter-spacing: -.4px; margin-bottom: 4px; }
+    .form-sub   { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
 
     /* Fields */
-    .field { margin-bottom:16px; }
+    .field { margin-bottom: 10px; }
     .field label {
-      display:block; font-size:11px; font-weight:800; color:var(--muted);
-      text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--ink);
+      margin-bottom: 7px;
+    }
+    .field-icon {
+      width: 22px; height: 22px; border-radius: 7px;
+      background: var(--grad); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; flex-shrink: 0;
+    }
+    .field-input-wrap {
+      position: relative; display: flex; align-items: center;
+    }
+    .field-prefix {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 48px; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; border-right: 1.5px solid var(--bdr);
+      pointer-events: none; z-index: 1;
+      transition: border-color .15s;
     }
     .field input {
-      width:100%; height:48px; border-radius:13px;
-      border:1.5px solid var(--bdr); background:var(--bg);
-      padding:0 14px; font-size:14px; font-weight:600; color:var(--ink);
-      font-family:inherit; outline:none; transition:border-color .15s, box-shadow .15s;
+      width: 100%; height: 54px; border-radius: 14px;
+      border: 1.5px solid var(--bdr); background: var(--bg);
+      padding: 0 16px 0 58px; font-size: 16px; font-weight: 600; color: var(--ink);
+      font-family: inherit; outline: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+      -webkit-appearance: none; appearance: none;
     }
     .field input:focus {
-      border-color:var(--blue);
-      box-shadow:0 0 0 3px rgba(0,87,255,.12);
-      background:#fff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,87,255,.1);
+      background: #fff;
     }
-    .field input::placeholder { color:#A0B0C8; font-weight:500; }
+    .field input:focus + .field-prefix,
+    .field-input-wrap:focus-within .field-prefix {
+      border-color: var(--blue);
+    }
+    .field input::placeholder { color: #B0BFDA; font-weight: 500; }
 
     /* Verify button */
     .verify-btn {
-      width:100%; height:52px; border:none; border-radius:14px;
-      background:var(--grad); color:#fff;
-      font-size:15px; font-weight:900; cursor:pointer;
-      font-family:inherit; letter-spacing:.1px;
-      box-shadow:0 6px 20px rgba(0,87,255,.3);
-      transition:transform .12s, box-shadow .12s;
-      display:flex; align-items:center; justify-content:center; gap:8px;
-      margin-top:4px;
+      width: 100%; height: 52px; border: none; border-radius: 16px;
+      background: var(--grad); color: #fff;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      font-family: inherit; letter-spacing: .1px;
+      box-shadow: 0 6px 20px rgba(0,87,255,.3);
+      transition: transform .12s, box-shadow .12s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 6px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-    .verify-btn:active { transform:scale(.98); box-shadow:0 2px 10px rgba(0,87,255,.2); }
-    .verify-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .verify-btn:active { transform: scale(.97); box-shadow: 0 2px 10px rgba(0,87,255,.2); }
+    .verify-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
     /* Error message */
     .error-msg {
@@ -100,43 +295,86 @@
       line-height:1.5; text-align:center;
     }
 
+
     /* ── Success State ── */
-    .success-card {
-      display:none; text-align:center; padding:0;
-    }
-    .success-banner {
-      background:var(--grad); padding:28px 24px 32px; position:relative; overflow:hidden;
-    }
-    .success-banner::before {
-      content:''; position:absolute; inset:0; pointer-events:none;
-      background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,255,255,.2) 0%, transparent 70%);
-    }
-    .success-icon {
-      width:72px; height:72px; border-radius:50%;
-      background:rgba(255,255,255,.2); border:3px solid rgba(255,255,255,.4);
-      display:flex; align-items:center; justify-content:center;
-      font-size:36px; margin:0 auto 16px;
-    }
-    .success-greeting { font-size:13px; color:rgba(255,255,255,.7); font-weight:600; letter-spacing:.3px; text-transform:uppercase; margin-bottom:4px; }
-    .success-name { font-size:24px; font-weight:900; color:#fff; letter-spacing:-.5px; line-height:1.2; }
+    .success-card { display: none; text-align: center; padding: 0; }
+    .success-body { padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 16px; }
 
-    .success-body { padding:24px 24px 28px; }
-    .limit-label { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+    .limit-box {
+      background: var(--bg); border: 1.5px solid var(--bdr); border-radius: 16px; padding: 18px 18px 16px;
+    }
+    .limit-label { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
     .limit-amount {
-      font-size:34px; font-weight:900; letter-spacing:-.8px;
-      background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-      background-clip:text; line-height:1.1; margin-bottom:4px;
+      font-size: 34px; font-weight: 900; letter-spacing: -.8px;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; line-height: 1.1; margin-bottom: 4px;
     }
-    .limit-note { font-size:11px; color:var(--muted); font-weight:500; margin-bottom:20px; }
+    .limit-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
 
-    .emp-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px; }
-    .emp-detail {
-      background:var(--bg); border:1px solid var(--bdr); border-radius:12px; padding:11px 12px; text-align:left;
+    .upgrade-pill {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: #F0FFF9; border: 1.5px solid rgba(0,201,160,.25); border-radius: 14px;
+      padding: 14px 16px; text-align: left;
     }
-    .emp-detail-lbl { font-size:9px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
-    .emp-detail-val { font-size:12px; font-weight:800; color:var(--ink); }
+    .upgrade-pill-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .upgrade-pill-text { font-size: 13px; color: var(--ink); font-weight: 600; line-height: 1.6; }
+    .upgrade-pill-text span { color: var(--teal); font-weight: 800; }
 
-    .tnc-note { font-size:10px; color:var(--muted); line-height:1.6; }
+    .cta-block {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(0,87,255,.06) 0%, rgba(0,201,160,.06) 100%);
+      border: 1.5px solid rgba(0,87,255,.12);
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .cta-heading { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; margin-bottom: 5px; }
+    .cta-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .cta-sub strong { color: var(--blue); }
+
+    .tnc-note { border-top: 1px solid var(--bdr); padding-top: 16px; text-align: left; }
+    .tnc-heading {
+      font-size: 10px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px;
+    }
+    .tnc-list {
+      list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;
+    }
+    .tnc-list li {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 11px; color: var(--muted); line-height: 1.6;
+    }
+    .tnc-list li::before {
+      content: counter(tnc-counter);
+      counter-increment: tnc-counter;
+      min-width: 18px; height: 18px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--bdr);
+      font-size: 9px; font-weight: 800; color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .tnc-list { counter-reset: tnc-counter; }
+    .tnc-contact {
+      background: var(--bg); border: 1px solid var(--bdr); border-radius: 12px;
+      padding: 11px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .tnc-contact-line {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
+    }
+    .tnc-contact-name { font-size: 12px; font-weight: 800; color: var(--ink); }
+    .tnc-contact-role { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .tnc-contact-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--muted); font-weight: 600;
+      overflow: hidden; min-width: 0;
+    }
+    .tnc-contact-item span { font-size: 13px; flex-shrink: 0; }
+    .tnc-contact-item > span + * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .verify-again-link {
+      display: block; text-align: center; margin-top: 4px;
+      font-size: 13px; font-weight: 700; color: var(--blue);
+      cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+      padding: 8px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     .retry-btn {
       width:100%; height:44px; border-radius:12px; margin-top:14px;
@@ -163,31 +401,74 @@
 </head>
 <body>
 
- <div class="card" id="main-card">
+ <div class="page-wrap">
+
+  <!-- ── Brand block ── -->
+  <div class="brand-block">
+   <div class="logo-wrap">
+    <img src="bhole.png" alt="Bhole Ganesh Securities"/>
+   </div>
+   <div class="brand-info">
+    <div class="brand-name">Bhole Ganesh Securities Limited</div>
+    <div class="brand-sub">NEPSE &nbsp;·&nbsp; SEBON Licensed Broker 61</div>
+   </div>
+  </div>
+
+  <!-- ── Wave + Headline ── -->
+  <div class="divider-wave">
+   <svg viewBox="0 0 460 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,0 C115,36 345,0 460,28 L460,36 L0,36 Z" fill="#ffffff"/>
+   </svg>
+  </div>
+  <div class="headline-block">
+   <!-- Default state -->
+   <div id="hl-offer">
+    <div class="hl-eyebrow">Exclusive Offer for Eligible Employees</div>
+    <h1 class="hl-title">Unlock Your <em>Exclusive</em><br>Trading Limit</h1>
+   </div>
+   <!-- Success state — same design as offer section -->
+   <div id="hl-success" style="display:none">
+    <div class="hl-eyebrow">🎉 &nbsp;Exclusive Opportunity Unlocked</div>
+    <h1 class="hl-title"><span class="congrats-text">Congratulations,</span><br><em id="s-name">—</em>!</h1>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px;margin-bottom:20px;line-height:1.6">You've unlocked an exclusive opportunity with Bhole Ganesh Securities Limited.</p>
+    <div class="hl-limit-block">
+     <span class="hl-limit-sparkles">✨ 🏆 ✨</span>
+     <div class="hl-limit-label">Based on your profile, you're eligible for a trading limit of</div>
+     <div class="hl-limit-amount" id="s-limit">—</div>
+     <div class="hl-limit-sub">🎖️ &nbsp;Exclusively granted to eligible employees</div>
+    </div>
+   </div>
+  </div>
+
+  <!-- ── Verify Card ── -->
+  <div class="card" id="main-card">
   <div class="card-accent"></div>
   <div class="card-body" id="form-section">
 
-   <!-- Logo -->
-   <div class="logo-row">
-    <div class="logo-box">📈</div>
-    <div>
-     <div class="logo-text">FoneInvest</div>
-     <div class="logo-sub">Broker 61 · SEBON Licensed</div>
-    </div>
-   </div>
-
    <!-- Heading -->
-   <div class="form-title">Employee Verification</div>
-   <div class="form-sub">Enter your details to verify your identity and view your granted investment limit.</div>
+   <div class="form-title">Verify Your Identity</div>
+   <div class="form-sub">Enter your employee details to verify and unlock your trading limit.</div>
 
    <!-- Form -->
    <div class="field">
-    <label>Full Name</label>
-    <input type="text" id="inp-name" placeholder="As per your employment record" autocomplete="name"/>
+    <label>
+     <span class="field-icon">🪪</span>
+     Employee ID <span style="color:#E53E3E;margin-left:2px">*</span>
+    </label>
+    <div class="field-input-wrap">
+     <input type="text" id="inp-empid" placeholder="e.g. E001" autocomplete="off" autofocus/>
+     <span class="field-prefix">🪪</span>
+    </div>
    </div>
    <div class="field">
-    <label>Date of Birth</label>
-    <input type="date" id="inp-dob"/>
+    <label>
+     <span class="field-icon">📅</span>
+     Date of Birth <span style="color:#E53E3E;margin-left:2px">*</span>
+    </label>
+    <div class="field-input-wrap">
+     <input type="date" id="inp-dob"/>
+     <span class="field-prefix">📅</span>
+    </div>
    </div>
 
    <button class="verify-btn" id="verify-btn" onclick="doVerify()">
@@ -200,57 +481,49 @@
 
   <!-- Success State -->
   <div class="success-card" id="success-section">
-   <div class="success-banner">
-    <div class="success-icon">🎉</div>
-    <div class="success-greeting">Congratulations</div>
-    <div class="success-name" id="s-name">—</div>
-   </div>
    <div class="success-body">
-    <div class="limit-label">Your Granted Investment Limit</div>
-    <div class="limit-amount" id="s-limit">—</div>
-    <div class="limit-note">This limit is valid for the current fiscal year.</div>
 
-    <div class="emp-detail-grid">
-     <div class="emp-detail">
-      <div class="emp-detail-lbl">Employee ID</div>
-      <div class="emp-detail-val" id="s-empid">—</div>
-     </div>
-     <div class="emp-detail">
-      <div class="emp-detail-lbl">Contact</div>
-      <div class="emp-detail-val" id="s-phone">—</div>
-     </div>
+    <div class="cta-block">
+     <div class="cta-heading">Ready to make your next move?</div>
+     <div class="cta-sub">Contact <strong>below relationship manager</strong> or visit the nearest branch to activate your limit.</div>
     </div>
 
     <div class="tnc-note">
-     Your limit is as per company policy. For queries, contact HR at <strong>hr@broker61.com.np</strong> or the Finance team directly.
+     <div class="tnc-heading">Terms &amp; Conditions</div>
+     <ol class="tnc-list">
+      <li><strong>Eligibility:</strong> You must have an active Demat and TMS account with Bhole Ganesh Securities Limited.</li>
+      <li><strong>Deposit:</strong> The required deposit must be made to the broker or its designated account via cash or cheque.</li>
+      <li><strong>Settlement TAT:</strong> The trading limit will be settled within <strong>7 business days</strong> from the transaction or limit utilisation date.</li>
+     </ol>
+     <div class="tnc-contact">
+      <div class="tnc-contact-line">
+       <div class="tnc-contact-name">Peshal Kumar Khatiwada</div>
+       <div class="tnc-contact-role">Business Development Officer</div>
+      </div>
+      <div class="tnc-contact-line">
+       <div class="tnc-contact-item"><span>📞</span> 9761793890</div>
+       <div class="tnc-contact-item"><span>✉️</span> peshal@bholeganesh.com</div>
+      </div>
+     </div>
     </div>
-    <button class="retry-btn" onclick="resetForm()">← Verify Another Employee</button>
+
    </div>
   </div>
- </div>
-
- <div class="page-footer">Broker 61 · FoneInvest Securities Pvt. Ltd.<br>SEBON Licensed · NEPSE Member</div>
+ </div><!-- /card -->
+ </div><!-- /page-wrap -->
 
 <script>
-/* ── Employee data — update below to match emplist.csv ── */
-const CSV_DATA = `SN,EmpId,Name,dob,Phoneno,Email,limit
-1,E001,Pralhad Sedhai,1/1/2020,9851223620,pralhad.sedhai@f1soft.com,250000
-2,E002,Ram Bahadur Shrestha,5/15/1990,9841234567,ram.shrestha@broker61.com.np,150000
-3,E003,Sita Kumari Tamang,3/22/1995,9860987654,sita.tamang@broker61.com.np,200000
-4,E004,Bikash Adhikari,8/10/1988,9812345678,bikash.adhikari@broker61.com.np,300000
-5,E005,Anita Rai,11/30/1992,9823456789,anita.rai@broker61.com.np,175000`;
+/* ── Google Sheets Web App URL — paste your deployed script URL here ── */
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxRRtLYvd2ppN32BleC1WK1EnLzSRIsHNDyOUd4pCyUxkLvsrUd43KihgQGArTdx5RZ5Q/exec';
 
-/* Parse CSV */
-function parseCSV(text) {
-  const lines = text.trim().split('\n');
-  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-  return lines.slice(1).map(line => {
-    const vals = line.split(',');
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = (vals[i] || '').trim());
-    return obj;
-  });
-}
+/* ── Fallback embedded data (used if Sheets unreachable) ── */
+const FALLBACK_DATA = [
+  { sn:'1', empid:'E001', name:'Pralhad Sedhai',           dob:'1/1/2020',   phoneno:'9851223620', email:'pralhad.sedhai@f1soft.com',         limit:'250000', qrscanned:'' },
+  { sn:'2', empid:'E002', name:'Ram Bahadur Shrestha',     dob:'5/15/1990',  phoneno:'9841234567', email:'ram.shrestha@broker61.com.np',       limit:'150000', qrscanned:'' },
+  { sn:'3', empid:'E003', name:'Sita Kumari Tamang',       dob:'3/22/1995',  phoneno:'9860987654', email:'sita.tamang@broker61.com.np',        limit:'200000', qrscanned:'' },
+  { sn:'4', empid:'E004', name:'Bikash Adhikari',          dob:'8/10/1988',  phoneno:'9812345678', email:'bikash.adhikari@broker61.com.np',    limit:'300000', qrscanned:'' },
+  { sn:'5', empid:'E005', name:'Anita Rai',                dob:'11/30/1992', phoneno:'9823456789', email:'anita.rai@broker61.com.np',          limit:'175000', qrscanned:'' },
+];
 
 /* Parse M/D/YYYY → Date */
 function parseDOB(str) {
@@ -262,7 +535,6 @@ function parseDOB(str) {
 /* Compare dates ignoring time */
 function sameDOB(csvDob, inputVal) {
   const d1 = parseDOB(csvDob);
-  const d2 = new Date(inputVal); /* input type=date: YYYY-MM-DD parsed as local midnight by appending T00 */
   const [y, m, day] = inputVal.split('-').map(Number);
   return d1.getFullYear() === y && (d1.getMonth() + 1) === m && d1.getDate() === day;
 }
@@ -281,17 +553,43 @@ function formatNPR(n) {
   return 'NPR ' + parts.join(',') + ',' + last3;
 }
 
-/* Normalize name for comparison */
+/* Normalize string for comparison */
 function normName(s) { return s.trim().toLowerCase().replace(/\s+/g, ' '); }
 
-let employees = [];
-try { employees = parseCSV(CSV_DATA); } catch(e) {}
+let employees = [...FALLBACK_DATA];
 
-/* Also try to fetch emplist.csv from same directory (works when served) */
-fetch('./emplist.csv').then(r => r.text()).then(t => {
-  const fetched = parseCSV(t);
-  if (fetched.length > 0) employees = fetched;
-}).catch(() => { /* use embedded data */ });
+/* Load employees from Google Sheets on page start */
+function loadEmployees() {
+  if (!SHEETS_URL || SHEETS_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') return;
+  fetch(SHEETS_URL + '?action=getAll')
+    .then(r => r.json())
+    .then(d => {
+      if (d.ok && d.employees.length > 0) employees = d.employees;
+    })
+    .catch(() => { /* offline — fallback data used */ });
+}
+loadEmployees();
+
+/* Mark qrscanned = T in Google Sheet + localStorage backup */
+function markScanned(empid) {
+  /* Update in-memory immediately */
+  const emp = employees.find(e => normName(e.empid) === normName(empid));
+  if (emp) emp.qrscanned = 'T';
+
+  /* localStorage backup */
+  try {
+    const store = JSON.parse(localStorage.getItem('bgs_qrscanned') || '{}');
+    store[empid.toUpperCase()] = 'T';
+    localStorage.setItem('bgs_qrscanned', JSON.stringify(store));
+  } catch(e) {}
+
+  /* Google Sheets write */
+  if (!SHEETS_URL || SHEETS_URL === 'YOUR_APPS_SCRIPT_WEB_APP_URL') return;
+  fetch(SHEETS_URL + '?action=markScanned&empid=' + encodeURIComponent(empid))
+    .then(r => r.json())
+    .then(d => { if (!d.ok) console.warn('Sheets write error:', d.error); })
+    .catch(err => console.warn('Sheets unreachable:', err.message));
+}
 
 function showError(msg) {
   const el = document.getElementById('error-msg');
@@ -300,49 +598,67 @@ function showError(msg) {
 }
 
 function doVerify() {
-  const nameVal = document.getElementById('inp-name').value.trim();
-  const dobVal  = document.getElementById('inp-dob').value;
+  const empidVal = document.getElementById('inp-empid').value.trim();
+  const dobVal   = document.getElementById('inp-dob').value;
 
   document.getElementById('error-msg').style.display = 'none';
 
-  if (!nameVal) { showError('Please enter your full name.'); return; }
-  if (!dobVal)  { showError('Please select your date of birth.'); return; }
+  if (!empidVal) { showError('Please enter your Employee ID.'); return; }
+  if (!dobVal)   { showError('Please select your date of birth.'); return; }
 
   /* Show loading */
   const btn = document.getElementById('verify-btn');
-  const lbl = document.getElementById('btn-label');
   btn.disabled = true;
-  lbl.innerHTML = '';
   btn.innerHTML = '<div class="spinner"></div><span>Verifying…</span>';
 
-  /* Simulate brief network delay for realism */
   setTimeout(() => {
     const match = employees.find(e =>
-      normName(e.name) === normName(nameVal) && sameDOB(e.dob, dobVal)
+      normName(e.empid) === normName(empidVal) && sameDOB(e.dob, dobVal)
     );
 
     btn.disabled = false;
     btn.innerHTML = '<span id="btn-label">Verify Identity</span>';
 
     if (match) {
-      /* Success */
+      /* Mark qrscanned = T and persist */
+      markScanned(match.empid);
+
       document.getElementById('s-name').textContent  = match.name;
       document.getElementById('s-limit').textContent = formatNPR(match.limit);
-      document.getElementById('s-empid').textContent = match.empid || match['empid'] || '—';
-      document.getElementById('s-phone').textContent = match.phoneno || '—';
+
+      /* Swap headline block + compact layout for congratulations screen */
+      document.getElementById('hl-offer').style.display   = 'none';
+      document.getElementById('hl-success').style.display = 'block';
+      document.querySelector('.page-wrap').classList.add('success-active');
+      document.body.classList.add('success-active');
+      setTimeout(() => window._confettiBurst && window._confettiBurst(), 200);
+
+      /* Restart animations on name + limit each time */
+      [document.querySelector('.congrats-text'), document.getElementById('s-name'), document.getElementById('s-limit')].forEach(el => {
+        if (!el) return;
+        el.style.animation = 'none';
+        el.offsetWidth; /* reflow */
+        el.style.animation = '';
+      });
 
       document.getElementById('form-section').style.display    = 'none';
       document.getElementById('success-section').style.display = 'block';
     } else {
-      showError('No matching employee found. Please check your name and date of birth, then try again. Contact HR if the issue persists.');
+      showError('No matching employee found. Please check your Employee ID and date of birth, then try again. Contact HR if the issue persists.');
     }
   }, 900);
 }
 
 function resetForm() {
+  /* Restore headline + remove compact layout */
+  document.getElementById('hl-offer').style.display   = 'block';
+  document.getElementById('hl-success').style.display = 'none';
+  document.querySelector('.page-wrap').classList.remove('success-active');
+  document.body.classList.remove('success-active');
+
   document.getElementById('form-section').style.display    = 'block';
   document.getElementById('success-section').style.display = 'none';
-  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-empid').value = '';
   document.getElementById('inp-dob').value  = '';
   document.getElementById('error-msg').style.display = 'none';
 }
@@ -351,6 +667,77 @@ function resetForm() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && document.getElementById('form-section').style.display !== 'none') doVerify();
 });
+</script>
+
+<canvas id="confetti-canvas"></canvas>
+<script>
+/* ── Confetti burst ── */
+(function(){
+  const COLORS = ['#0057FF','#00C9A0','#FFD700','#FF6B6B','#A855F7','#F59E0B','#34D399'];
+  let particles = [], raf = null;
+
+  function rand(a, b){ return a + Math.random()*(b-a); }
+
+  function burst(count){
+    const canvas = document.getElementById('confetti-canvas');
+    const W = canvas.width  = window.innerWidth;
+    const H = canvas.height = window.innerHeight;
+    particles = [];
+    for(let i=0; i<count; i++){
+      const isCircle = Math.random() > .5;
+      particles.push({
+        x: rand(W*.1, W*.9),
+        y: rand(-40, -10),
+        r: rand(4, 9),
+        color: COLORS[Math.floor(rand(0, COLORS.length))],
+        vx: rand(-3, 3),
+        vy: rand(3, 9),
+        angle: rand(0, Math.PI*2),
+        spin: rand(-.15, .15),
+        shape: isCircle ? 'circle' : 'rect',
+        w: rand(7, 14),
+        h: rand(4, 8),
+        alpha: 1
+      });
+    }
+    if(raf) cancelAnimationFrame(raf);
+    draw();
+  }
+
+  function draw(){
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += .18;          /* gravity */
+      p.vx *= .99;
+      p.angle += p.spin;
+      if(p.y > canvas.height * .6) p.alpha -= .025;
+      if(p.alpha <= 0) return;
+      alive = true;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      if(p.shape === 'circle'){
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI*2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      }
+      ctx.restore();
+    });
+    if(alive) raf = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  window._confettiBurst = function(){ burst(120); };
+})();
 </script>
 </body>
 </html>

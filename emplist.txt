@@ -1,0 +1,6 @@
+SN,EmpId,Name,dob,Phoneno,Email,limit,qrscanned
+1,E001,Pralhad Sedhai,1/1/2020,9851223620,pralhad.sedhai@f1soft.com,250000,T
+2,E002,Ram Bahadur Shrestha,5/15/1990,9841234567,ram.shrestha@broker61.com.np,150000,
+3,E003,Sita Kumari Tamang,3/22/1995,9860987654,sita.tamang@broker61.com.np,200000,
+4,E004,Bikash Adhikari,8/10/1988,9812345678,bikash.adhikari@broker61.com.np,300000,
+5,E005,Anita Rai,11/30/1992,9823456789,anita.rai@broker61.com.np,175000,
