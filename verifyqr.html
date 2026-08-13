@@ -423,7 +423,7 @@
     <p style="font-size:13px;color:var(--muted);margin-top:10px;margin-bottom:20px;line-height:1.6">You've unlocked an exclusive opportunity with Bhole Ganesh Securities Limited.</p>
     <div class="hl-limit-block">
      <span class="hl-limit-sparkles">✨ 🏆 ✨</span>
-     <div class="hl-limit-label">Based on your profile, you're eligible for a trading limit of</div>
+     <div class="hl-limit-label">Based on your profile, your exclusive trading limit multiplier is</div>
      <div class="hl-limit-amount" id="s-limit">—</div>
      <div class="hl-limit-sub">🎖️ &nbsp;Exclusively granted to eligible employees</div>
     </div>
@@ -616,7 +616,7 @@ function doVerify() {
       markScanned(match.empid);
 
       document.getElementById('s-name').textContent  = match.name;
-      document.getElementById('s-limit').textContent = formatNPR(match.limit);
+      document.getElementById('s-limit').textContent = match.limit + 'X';
 
       /* Swap headline block + compact layout for congratulations screen */
       document.getElementById('hl-offer').style.display   = 'none';
