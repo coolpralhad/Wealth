@@ -21,7 +21,7 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      background: var(--grad);
+      background: #fff;
       display: flex; flex-direction: column; align-items: center;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       padding: 0 0 env(safe-area-inset-bottom, 0px);
@@ -29,17 +29,9 @@
       -webkit-font-smoothing: antialiased;
       overscroll-behavior: none;
     }
-    body::before {
-      content:''; position:fixed; inset:0; pointer-events:none;
-      background:
-        radial-gradient(circle 320px at 10% 15%,  rgba(255,255,255,.12) 0%, transparent 70%),
-        radial-gradient(circle 280px at 90% 80%,  rgba(0,0,0,.12)       0%, transparent 70%),
-        radial-gradient(circle 200px at 85% 10%,  rgba(0,184,156,.2)    0%, transparent 60%),
-        radial-gradient(circle 180px at 15% 85%,  rgba(26,63,163,.25)   0%, transparent 60%);
-    }
 
     /* ── Wrapper ── */
-    .page-wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
+    .page-wrap { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; margin-top: 5px; }
 
     /* ── Brand block ── */
     .brand-block {
@@ -47,6 +39,7 @@
       padding: calc(env(safe-area-inset-top, 0px) + 4px) 20px 12px;
       position: relative; z-index: 1;
       display: flex; align-items: center; gap: 16px;
+      background: var(--grad);
     }
     .logo-wrap {
       width: 60px; height: 60px; border-radius: 12px; flex-shrink: 0;
@@ -70,7 +63,7 @@
     }
 
     /* ── Divider + Headline ── */
-    .divider-wave { width: 100%; overflow: hidden; line-height: 0; margin-bottom: -2px; }
+    .divider-wave { width: 100%; overflow: hidden; line-height: 0; margin-bottom: -2px; background: var(--grad); }
     .divider-wave svg { display: block; width: 100%; }
 
     .headline-block {
@@ -466,7 +459,7 @@
      Date of Birth <span style="color:#E53E3E;margin-left:2px">*</span>
     </label>
     <div class="field-input-wrap">
-     <input type="date" id="inp-dob"/>
+     <input type="text" id="inp-dob" placeholder="yyyy-mm-dd" inputmode="numeric" maxlength="10" autocomplete="off"/>
      <span class="field-prefix">📅</span>
     </div>
    </div>
@@ -604,7 +597,8 @@ function doVerify() {
   document.getElementById('error-msg').style.display = 'none';
 
   if (!empidVal) { showError('Please enter your Employee ID.'); return; }
-  if (!dobVal)   { showError('Please select your date of birth.'); return; }
+  if (!dobVal)   { showError('Please enter your date of birth.'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dobVal)) { showError('Please enter date in yyyy-mm-dd format (e.g. 1990-05-15).'); return; }
 
   /* Show loading */
   const btn = document.getElementById('verify-btn');
@@ -662,6 +656,14 @@ function resetForm() {
   document.getElementById('inp-dob').value  = '';
   document.getElementById('error-msg').style.display = 'none';
 }
+
+/* Auto-insert dashes in DOB field as user types: 19900515 → 1990-05-15 */
+document.getElementById('inp-dob').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, '');
+  if (v.length > 4) v = v.slice(0, 4) + '-' + v.slice(4);
+  if (v.length > 7) v = v.slice(0, 7) + '-' + v.slice(7);
+  e.target.value = v.slice(0, 10);
+});
 
 /* Allow Enter key to submit */
 document.addEventListener('keydown', e => {
