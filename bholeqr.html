@@ -306,7 +306,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
- const verifyUrl = new URL('qr-verify.html', window.location.href).href;
+ const verifyUrl = new URL('verifyqr', window.location.href).href;
  try {
   new QRCode(document.getElementById('qr-box'), {
    text:         verifyUrl,
