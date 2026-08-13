@@ -442,12 +442,12 @@
    <!-- Form -->
    <div class="field">
     <label>
-     <span class="field-icon">🪪</span>
-     Employee ID <span style="color:#E53E3E;margin-left:2px">*</span>
+     <span class="field-icon">📱</span>
+     Mobile No <span style="color:#E53E3E;margin-left:2px">*</span>
     </label>
     <div class="field-input-wrap">
-     <input type="text" id="inp-empid" placeholder="e.g. E001" autocomplete="off" autofocus/>
-     <span class="field-prefix">🪪</span>
+     <input type="tel" id="inp-empid" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="off" autofocus/>
+     <span class="field-prefix">📱</span>
     </div>
    </div>
    <div class="field">
@@ -593,7 +593,8 @@ function doVerify() {
 
   document.getElementById('error-msg').style.display = 'none';
 
-  if (!empidVal) { showError('Please enter your Employee ID.'); return; }
+  if (!empidVal) { showError('Please enter your mobile number.'); return; }
+  if (!/^\d{10}$/.test(empidVal)) { showError('Please enter a valid 10-digit mobile number.'); return; }
   if (!dobVal)   { showError('Please enter your date of birth.'); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dobVal)) { showError('Please enter date in yyyy-mm-dd format (e.g. 1990-05-15).'); return; }
 
@@ -604,7 +605,7 @@ function doVerify() {
 
   setTimeout(() => {
     const match = employees.find(e =>
-      normName(e.empid) === normName(empidVal) && sameDOB(e.dob, dobVal)
+      normName(e.phoneno) === normName(empidVal) && sameDOB(e.dob, dobVal)
     );
 
     btn.disabled = false;
