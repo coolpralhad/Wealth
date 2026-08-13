@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Employee Verification — Broker 61</title>
+  <style>
+    :root {
+      --blue:  #0057FF;
+      --teal:  #00C9A0;
+      --grad:  linear-gradient(135deg, #0057FF 0%, #00C9A0 100%);
+      --ink:   #08112B;
+      --muted: #5E6E8A;
+      --bg:    #F2F5FC;
+      --bdr:   #DDE3EF;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    body {
+      min-height:100vh;
+      background: var(--grad);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      padding:24px 16px 40px;
+      position:relative; overflow-x:hidden;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 60% at 10% 20%, rgba(255,255,255,.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(0,0,0,.08) 0%, transparent 60%);
+    }
+
+    /* ── Card ── */
+    .card {
+      width:100%; max-width:400px; position:relative; z-index:1;
+      background:#fff; border-radius:24px;
+      box-shadow:0 24px 64px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.08);
+      overflow:hidden;
+    }
+
+    .card-accent { height:4px; background:var(--grad); }
+    .card-body   { padding:28px 24px 24px; }
+
+    /* Logo */
+    .logo-row { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+    .logo-box {
+      width:44px; height:44px; border-radius:14px;
+      background:var(--grad);
+      display:flex; align-items:center; justify-content:center;
+      font-size:24px; flex-shrink:0;
+      box-shadow:0 4px 14px rgba(0,87,255,.3);
+    }
+    .logo-text  { font-size:18px; font-weight:900; color:var(--ink); letter-spacing:-.4px; }
+    .logo-sub   { font-size:9px; font-weight:700; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-top:1px; }
+
+    /* Headings */
+    .form-title { font-size:20px; font-weight:900; color:var(--ink); letter-spacing:-.4px; margin-bottom:4px; }
+    .form-sub   { font-size:12px; color:var(--muted); margin-bottom:24px; line-height:1.5; }
+
+    /* Fields */
+    .field { margin-bottom:16px; }
+    .field label {
+      display:block; font-size:11px; font-weight:800; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px;
+    }
+    .field input {
+      width:100%; height:48px; border-radius:13px;
+      border:1.5px solid var(--bdr); background:var(--bg);
+      padding:0 14px; font-size:14px; font-weight:600; color:var(--ink);
+      font-family:inherit; outline:none; transition:border-color .15s, box-shadow .15s;
+    }
+    .field input:focus {
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(0,87,255,.12);
+      background:#fff;
+    }
+    .field input::placeholder { color:#A0B0C8; font-weight:500; }
+
+    /* Verify button */
+    .verify-btn {
+      width:100%; height:52px; border:none; border-radius:14px;
+      background:var(--grad); color:#fff;
+      font-size:15px; font-weight:900; cursor:pointer;
+      font-family:inherit; letter-spacing:.1px;
+      box-shadow:0 6px 20px rgba(0,87,255,.3);
+      transition:transform .12s, box-shadow .12s;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      margin-top:4px;
+    }
+    .verify-btn:active { transform:scale(.98); box-shadow:0 2px 10px rgba(0,87,255,.2); }
+    .verify-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+
+    /* Error message */
+    .error-msg {
+      display:none; margin-top:14px;
+      background:#FFF0F0; border:1px solid #FFD5D5; border-radius:12px;
+      padding:12px 14px; font-size:12px; color:#B91C1C; font-weight:600;
+      line-height:1.5; text-align:center;
+    }
+
+    /* ── Success State ── */
+    .success-card {
+      display:none; text-align:center; padding:0;
+    }
+    .success-banner {
+      background:var(--grad); padding:28px 24px 32px; position:relative; overflow:hidden;
+    }
+    .success-banner::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,255,255,.2) 0%, transparent 70%);
+    }
+    .success-icon {
+      width:72px; height:72px; border-radius:50%;
+      background:rgba(255,255,255,.2); border:3px solid rgba(255,255,255,.4);
+      display:flex; align-items:center; justify-content:center;
+      font-size:36px; margin:0 auto 16px;
+    }
+    .success-greeting { font-size:13px; color:rgba(255,255,255,.7); font-weight:600; letter-spacing:.3px; text-transform:uppercase; margin-bottom:4px; }
+    .success-name { font-size:24px; font-weight:900; color:#fff; letter-spacing:-.5px; line-height:1.2; }
+
+    .success-body { padding:24px 24px 28px; }
+    .limit-label { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+    .limit-amount {
+      font-size:34px; font-weight:900; letter-spacing:-.8px;
+      background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; line-height:1.1; margin-bottom:4px;
+    }
+    .limit-note { font-size:11px; color:var(--muted); font-weight:500; margin-bottom:20px; }
+
+    .emp-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px; }
+    .emp-detail {
+      background:var(--bg); border:1px solid var(--bdr); border-radius:12px; padding:11px 12px; text-align:left;
+    }
+    .emp-detail-lbl { font-size:9px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
+    .emp-detail-val { font-size:12px; font-weight:800; color:var(--ink); }
+
+    .tnc-note { font-size:10px; color:var(--muted); line-height:1.6; }
+
+    .retry-btn {
+      width:100%; height:44px; border-radius:12px; margin-top:14px;
+      border:1.5px solid var(--bdr); background:#fff; color:var(--muted);
+      font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+      transition:border-color .15s;
+    }
+    .retry-btn:hover { border-color:var(--blue); color:var(--blue); }
+
+    /* Footer */
+    .page-footer {
+      margin-top:20px; text-align:center; position:relative; z-index:1;
+      font-size:11px; color:rgba(255,255,255,.5); font-weight:600;
+    }
+
+    /* Spinner */
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .spinner {
+      width:20px; height:20px; border:2.5px solid rgba(255,255,255,.35);
+      border-top-color:#fff; border-radius:50%;
+      animation:spin .7s linear infinite; flex-shrink:0;
+    }
+  </style>
+</head>
+<body>
+
+ <div class="card" id="main-card">
+  <div class="card-accent"></div>
+  <div class="card-body" id="form-section">
+
+   <!-- Logo -->
+   <div class="logo-row">
+    <div class="logo-box">📈</div>
+    <div>
+     <div class="logo-text">FoneInvest</div>
+     <div class="logo-sub">Broker 61 · SEBON Licensed</div>
+    </div>
+   </div>
+
+   <!-- Heading -->
+   <div class="form-title">Employee Verification</div>
+   <div class="form-sub">Enter your details to verify your identity and view your granted investment limit.</div>
+
+   <!-- Form -->
+   <div class="field">
+    <label>Full Name</label>
+    <input type="text" id="inp-name" placeholder="As per your employment record" autocomplete="name"/>
+   </div>
+   <div class="field">
+    <label>Date of Birth</label>
+    <input type="date" id="inp-dob"/>
+   </div>
+
+   <button class="verify-btn" id="verify-btn" onclick="doVerify()">
+    <span id="btn-label">Verify Identity</span>
+   </button>
+
+   <div class="error-msg" id="error-msg"></div>
+
+  </div>
+
+  <!-- Success State -->
+  <div class="success-card" id="success-section">
+   <div class="success-banner">
+    <div class="success-icon">🎉</div>
+    <div class="success-greeting">Congratulations</div>
+    <div class="success-name" id="s-name">—</div>
+   </div>
+   <div class="success-body">
+    <div class="limit-label">Your Granted Investment Limit</div>
+    <div class="limit-amount" id="s-limit">—</div>
+    <div class="limit-note">This limit is valid for the current fiscal year.</div>
+
+    <div class="emp-detail-grid">
+     <div class="emp-detail">
+      <div class="emp-detail-lbl">Employee ID</div>
+      <div class="emp-detail-val" id="s-empid">—</div>
+     </div>
+     <div class="emp-detail">
+      <div class="emp-detail-lbl">Contact</div>
+      <div class="emp-detail-val" id="s-phone">—</div>
+     </div>
+    </div>
+
+    <div class="tnc-note">
+     Your limit is as per company policy. For queries, contact HR at <strong>hr@broker61.com.np</strong> or the Finance team directly.
+    </div>
+    <button class="retry-btn" onclick="resetForm()">← Verify Another Employee</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="page-footer">Broker 61 · FoneInvest Securities Pvt. Ltd.<br>SEBON Licensed · NEPSE Member</div>
+
+<script>
+/* ── Employee data — update below to match emplist.csv ── */
+const CSV_DATA = `SN,EmpId,Name,dob,Phoneno,Email,limit
+1,E001,Pralhad Sedhai,1/1/2020,9851223620,pralhad.sedhai@f1soft.com,250000
+2,E002,Ram Bahadur Shrestha,5/15/1990,9841234567,ram.shrestha@broker61.com.np,150000
+3,E003,Sita Kumari Tamang,3/22/1995,9860987654,sita.tamang@broker61.com.np,200000
+4,E004,Bikash Adhikari,8/10/1988,9812345678,bikash.adhikari@broker61.com.np,300000
+5,E005,Anita Rai,11/30/1992,9823456789,anita.rai@broker61.com.np,175000`;
+
+/* Parse CSV */
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+  return lines.slice(1).map(line => {
+    const vals = line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (vals[i] || '').trim());
+    return obj;
+  });
+}
+
+/* Parse M/D/YYYY → Date */
+function parseDOB(str) {
+  const parts = str.split('/');
+  if (parts.length === 3) return new Date(+parts[2], +parts[0] - 1, +parts[1]);
+  return new Date(str);
+}
+
+/* Compare dates ignoring time */
+function sameDOB(csvDob, inputVal) {
+  const d1 = parseDOB(csvDob);
+  const d2 = new Date(inputVal); /* input type=date: YYYY-MM-DD parsed as local midnight by appending T00 */
+  const [y, m, day] = inputVal.split('-').map(Number);
+  return d1.getFullYear() === y && (d1.getMonth() + 1) === m && d1.getDate() === day;
+}
+
+/* Nepali currency format: 250000 → NPR 2,50,000 */
+function formatNPR(n) {
+  const num = Math.abs(parseInt(n, 10));
+  if (isNaN(num)) return 'NPR —';
+  const str = String(num);
+  if (str.length <= 3) return 'NPR ' + str;
+  const last3 = str.slice(-3);
+  let rest = str.slice(0, -3);
+  const parts = [];
+  while (rest.length > 2) { parts.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+  if (rest) parts.unshift(rest);
+  return 'NPR ' + parts.join(',') + ',' + last3;
+}
+
+/* Normalize name for comparison */
+function normName(s) { return s.trim().toLowerCase().replace(/\s+/g, ' '); }
+
+let employees = [];
+try { employees = parseCSV(CSV_DATA); } catch(e) {}
+
+/* Also try to fetch emplist.csv from same directory (works when served) */
+fetch('./emplist.csv').then(r => r.text()).then(t => {
+  const fetched = parseCSV(t);
+  if (fetched.length > 0) employees = fetched;
+}).catch(() => { /* use embedded data */ });
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function doVerify() {
+  const nameVal = document.getElementById('inp-name').value.trim();
+  const dobVal  = document.getElementById('inp-dob').value;
+
+  document.getElementById('error-msg').style.display = 'none';
+
+  if (!nameVal) { showError('Please enter your full name.'); return; }
+  if (!dobVal)  { showError('Please select your date of birth.'); return; }
+
+  /* Show loading */
+  const btn = document.getElementById('verify-btn');
+  const lbl = document.getElementById('btn-label');
+  btn.disabled = true;
+  lbl.innerHTML = '';
+  btn.innerHTML = '<div class="spinner"></div><span>Verifying…</span>';
+
+  /* Simulate brief network delay for realism */
+  setTimeout(() => {
+    const match = employees.find(e =>
+      normName(e.name) === normName(nameVal) && sameDOB(e.dob, dobVal)
+    );
+
+    btn.disabled = false;
+    btn.innerHTML = '<span id="btn-label">Verify Identity</span>';
+
+    if (match) {
+      /* Success */
+      document.getElementById('s-name').textContent  = match.name;
+      document.getElementById('s-limit').textContent = formatNPR(match.limit);
+      document.getElementById('s-empid').textContent = match.empid || match['empid'] || '—';
+      document.getElementById('s-phone').textContent = match.phoneno || '—';
+
+      document.getElementById('form-section').style.display    = 'none';
+      document.getElementById('success-section').style.display = 'block';
+    } else {
+      showError('No matching employee found. Please check your name and date of birth, then try again. Contact HR if the issue persists.');
+    }
+  }, 900);
+}
+
+function resetForm() {
+  document.getElementById('form-section').style.display    = 'block';
+  document.getElementById('success-section').style.display = 'none';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-dob').value  = '';
+  document.getElementById('error-msg').style.display = 'none';
+}
+
+/* Allow Enter key to submit */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('form-section').style.display !== 'none') doVerify();
+});
+</script>
+</body>
+</html>
