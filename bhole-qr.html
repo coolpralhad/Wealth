@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Trading Limit Standee — Bhole Ganesh Securities</title>
+  <style>
+    :root {
+      --blue:  #1A3FA3;
+      --blue-d:#0F2870;
+      --teal:  #00B89C;
+      --grad:  linear-gradient(160deg, #1A3FA3 0%, #00B89C 100%);
+      --gold:  #C8990A;
+      --gold-l:#FFF8E1;
+      --ink:   #0C1B3A;
+      --muted: #4A5C7A;
+      --bdr:   #D8E2F4;
+      --surf:  #FFFFFF;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    @page { size: A2 portrait; margin: 0; }
+
+    body {
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      background: var(--grad);
+      min-height:100vh;
+      display:flex; justify-content:center; align-items:flex-start;
+      padding:40px 20px 60px;
+      position:relative; overflow-x:hidden;
+    }
+
+    /* Decorative background circles */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:
+        radial-gradient(circle 320px at 10% 15%,  rgba(255,255,255,.12) 0%, transparent 70%),
+        radial-gradient(circle 280px at 90% 80%,  rgba(0,0,0,.12)       0%, transparent 70%),
+        radial-gradient(circle 200px at 85% 10%,  rgba(0,184,156,.2)    0%, transparent 60%),
+        radial-gradient(circle 180px at 15% 85%,  rgba(26,63,163,.25)   0%, transparent 60%);
+    }
+
+    .standee {
+      width:100%; max-width:560px;
+      position:relative; z-index:1;
+      display:flex; flex-direction:column; align-items:center; gap:0;
+    }
+
+    /* ── Brand header ── */
+    .brand-block {
+      width:100%; text-align:center;
+      padding:0 0 32px;
+    }
+    .logo-wrap {
+      width:140px; height:82px; border-radius:20px;
+      background:#fff; margin:0 auto 18px;
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; padding:6px;
+      box-shadow:0 8px 32px rgba(0,0,0,.25), 0 0 0 3px rgba(255,255,255,.3);
+    }
+    .logo-wrap img { width:100%; height:100%; object-fit:contain; }
+
+    .brand-name {
+      font-size:26px; font-weight:900; color:#fff;
+      letter-spacing:-.4px; line-height:1.2; margin-bottom:6px;
+    }
+    .brand-sub {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25);
+      border-radius:20px; padding:5px 16px;
+      font-size:11px; font-weight:800; color:rgba(255,255,255,.9);
+      text-transform:uppercase; letter-spacing:.6px;
+    }
+
+    /* ── Divider wave ── */
+    .divider-wave {
+      width:100%; overflow:hidden; line-height:0; margin-bottom:-2px;
+    }
+    .divider-wave svg { display:block; width:100%; }
+
+    /* ── Headline block ── */
+    .headline-block {
+      width:100%; background:#fff;
+      padding:36px 32px 28px; text-align:center;
+      position:relative;
+    }
+    .hl-eyebrow {
+      font-size:10px; font-weight:800; color:var(--teal);
+      text-transform:uppercase; letter-spacing:.8px; margin-bottom:12px;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .hl-eyebrow::before, .hl-eyebrow::after {
+      content:''; width:32px; height:2px; border-radius:2px;
+      background:linear-gradient(to right, transparent, var(--teal));
+    }
+    .hl-eyebrow::after { background:linear-gradient(to left, transparent, var(--teal)); }
+
+    .hl-title {
+      font-size:38px; font-weight:900; color:var(--ink);
+      letter-spacing:-.9px; line-height:1.15; margin-bottom:16px;
+    }
+    .hl-title em {
+      font-style:normal;
+      background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .hl-body {
+      font-size:15px; color:var(--muted); line-height:1.75;
+      max-width:420px; margin:0 auto 20px;
+    }
+    .hl-body strong { color:var(--ink); font-weight:800; }
+
+    .gold-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:var(--gold-l); border:1.5px solid rgba(200,153,10,.35);
+      border-radius:20px; padding:7px 18px;
+      font-size:12px; font-weight:800; color:var(--gold); letter-spacing:.2px;
+    }
+
+    /* ── QR block ── */
+    .qr-block {
+      width:100%; background:var(--ink);
+      padding:36px 32px 38px; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .qr-block::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:
+        radial-gradient(circle 200px at 90% 10%, rgba(0,184,156,.15) 0%, transparent 60%),
+        radial-gradient(circle 180px at 10% 90%, rgba(26,63,163,.2)  0%, transparent 60%);
+    }
+
+    .qr-scan-label {
+      font-size:13px; font-weight:800; color:rgba(255,255,255,.5);
+      text-transform:uppercase; letter-spacing:.8px; margin-bottom:24px;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+    }
+    .qr-scan-label::before, .qr-scan-label::after {
+      content:''; flex:1; max-width:60px; height:1px;
+      background:rgba(255,255,255,.2);
+    }
+
+    .qr-outer {
+      position:relative; width:260px; height:260px;
+      margin:0 auto 24px;
+    }
+    .qr-frame {
+      width:260px; height:260px; border-radius:22px; overflow:hidden;
+      background:#fff;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 0 0 4px rgba(255,255,255,.15), 0 16px 48px rgba(0,0,0,.4);
+    }
+    .qr-frame canvas, .qr-frame img { display:block; border-radius:14px; }
+
+    /* Corner brackets */
+    .qr-corner {
+      position:absolute; width:28px; height:28px;
+      border-color:var(--teal); border-style:solid; border-width:0;
+    }
+    .qr-corner.tl { top:-6px; left:-6px; border-top-width:5px; border-left-width:5px;  border-radius:8px 0 0 0; }
+    .qr-corner.tr { top:-6px; right:-6px; border-top-width:5px; border-right-width:5px; border-radius:0 8px 0 0; }
+    .qr-corner.bl { bottom:-6px; left:-6px; border-bottom-width:5px; border-left-width:5px;  border-radius:0 0 0 8px; }
+    .qr-corner.br { bottom:-6px; right:-6px; border-bottom-width:5px; border-right-width:5px; border-radius:0 0 8px 0; }
+
+    .qr-hint {
+      font-size:15px; color:rgba(255,255,255,.65); font-weight:600;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      margin-bottom:28px;
+    }
+
+    .qr-cta {
+      font-size:22px; font-weight:900; color:#fff; letter-spacing:-.3px; line-height:1.4;
+    }
+    .qr-cta span {
+      background:linear-gradient(135deg,#5BFFE0,#5BA8FF);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    /* ── Contact block ── */
+    .contact-block {
+      width:100%; background:#fff;
+      padding:28px 32px 32px;
+      border-top:3px solid;
+      border-image:var(--grad) 1;
+    }
+    .contact-title {
+      font-size:10px; font-weight:800; color:var(--blue);
+      text-transform:uppercase; letter-spacing:.8px; margin-bottom:16px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .contact-title::after { content:''; flex:1; height:1px; background:var(--bdr); }
+
+    .contact-row { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+    .contact-avatar {
+      width:56px; height:56px; border-radius:16px; flex-shrink:0;
+      background:var(--grad); color:#fff;
+      font-size:16px; font-weight:900; letter-spacing:.5px;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 6px 18px rgba(26,63,163,.25);
+    }
+    .contact-name { font-size:17px; font-weight:900; color:var(--ink); line-height:1.2; }
+    .contact-role { font-size:11px; font-weight:700; color:var(--muted); margin-top:3px; }
+
+    .contact-items { display:flex; flex-direction:column; gap:9px; }
+    .contact-item {
+      display:flex; align-items:center; gap:12px;
+      background:#F6F9FF; border:1px solid var(--bdr); border-radius:12px;
+      padding:11px 16px;
+    }
+    .contact-item-icon { font-size:18px; flex-shrink:0; }
+    .contact-item-val  { font-size:14px; font-weight:700; color:var(--ink); }
+
+    /* ── Bottom strip ── */
+    .bottom-strip {
+      width:100%; background:var(--blue-d);
+      padding:14px 24px; text-align:center;
+      border-radius:0 0 20px 20px;
+    }
+    .bottom-strip-text {
+      font-size:11px; font-weight:700; color:rgba(255,255,255,.45);
+      text-transform:uppercase; letter-spacing:.6px;
+    }
+
+    /* ── Print styles ── */
+    @media print {
+      body { padding:0; background:var(--grad) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .standee { max-width:100%; }
+      body::before { position:absolute; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="standee">
+
+  <!-- ── Brand ── -->
+  <div class="brand-block">
+   <div class="logo-wrap">
+    <img src="bhole.png" alt="Bhole Ganesh Securities"/>
+   </div>
+   <div class="brand-name">Bhole Ganesh Securities Limited</div>
+   <div class="brand-sub">NEPSE &nbsp;·&nbsp; SEBON Licensed Broker 61</div>
+  </div>
+
+  <!-- Wave transition -->
+  <div class="divider-wave">
+   <svg viewBox="0 0 560 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,0 C140,40 420,0 560,30 L560,40 L0,40 Z" fill="#ffffff"/>
+   </svg>
+  </div>
+
+  <!-- ── Headline ── -->
+  <div class="headline-block">
+   <div class="hl-eyebrow">Exclusive Offer for Eligible Employees</div>
+   <h1 class="hl-title">Unlock Your <em>Exclusive</em><br>Trading Limit</h1>
+   <p class="hl-body">
+    <strong>Bhole Ganesh Securities</strong> is offering you an exclusive trading limit.
+    Scan the QR code below to unlock your enhanced trading limit and get started.
+   </p>
+   <div class="gold-badge">🏆 &nbsp;Eligible Employees Only</div>
+  </div>
+
+  <!-- ── QR ── -->
+  <div class="qr-block">
+   <div class="qr-scan-label">Scan to Unlock</div>
+   <div class="qr-outer">
+    <div class="qr-frame" id="qr-box"></div>
+    <div class="qr-corner tl"></div>
+    <div class="qr-corner tr"></div>
+    <div class="qr-corner bl"></div>
+    <div class="qr-corner br"></div>
+   </div>
+   <div class="qr-hint">📷 &nbsp;Open your camera and point at the QR code</div>
+   <div class="qr-cta"><span>Scan the QR.</span> Unlock your limit. <span>Start trading.</span></div>
+  </div>
+
+  <!-- ── Contact ── -->
+  <div class="contact-block">
+   <div class="contact-title">Need Assistance?</div>
+   <div class="contact-row">
+    <div class="contact-avatar">PK</div>
+    <div>
+     <div class="contact-name">Peshal Kumar Khatiwada</div>
+     <div class="contact-role">Business Development Officer</div>
+    </div>
+   </div>
+   <div class="contact-items">
+    <div class="contact-item">
+     <span class="contact-item-icon">📞</span>
+     <span class="contact-item-val">9761793890</span>
+    </div>
+    <div class="contact-item">
+     <span class="contact-item-icon">✉️</span>
+     <span class="contact-item-val">peshal@bholeganesh.com</span>
+    </div>
+   </div>
+  </div>
+
+  <!-- ── Bottom strip ── -->
+  <div class="bottom-strip">
+   <div class="bottom-strip-text">Exclusive offer · Terms &amp; conditions may apply</div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+ const verifyUrl = new URL('qr-verify.html', window.location.href).href;
+ try {
+  new QRCode(document.getElementById('qr-box'), {
+   text:         verifyUrl,
+   width:        220,
+   height:       220,
+   colorDark:    '#1A3FA3',
+   colorLight:   '#ffffff',
+   correctLevel: QRCode.CorrectLevel.H
+  });
+ } catch(e) {
+  document.getElementById('qr-box').innerHTML =
+   `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=1A3FA3&data=${encodeURIComponent(verifyUrl)}" alt="QR Code" style="border-radius:10px;display:block"/>`;
+ }
+</script>
+</body>
+</html>
