@@ -91,8 +91,6 @@
     /* Limit block */
     .success-active .hl-limit-block      { padding: 9px 12px; border-radius: 12px; }
     .success-active .hl-limit-sparkles   { display: none; }
-    .success-active .hl-limit-block::before,
-    .success-active .hl-limit-block::after { font-size: 14px; top: 4px; }
     .success-active .hl-limit-label      { font-size: 10px; margin-bottom: 3px; }
     .success-active .hl-limit-amount     { font-size: 26px; margin-bottom: 1px; }
     .success-active .hl-limit-sub        { font-size: 9px; }
@@ -138,20 +136,26 @@
       background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
+    @property --ba {
+      syntax: '<angle>'; initial-value: 0deg; inherits: false;
+    }
     .hl-limit-block {
-      background: linear-gradient(135deg, #fffbea 0%, #f0fff9 100%);
-      border: 1.5px solid rgba(200,153,10,.3);
+      background:
+        linear-gradient(135deg, #fffbea 0%, #f0fff9 100%) padding-box,
+        conic-gradient(from var(--ba), #FFD700, #FF4757, #A855F7, #0057FF, #00C9A0, #FFD700) border-box;
+      border: 3px solid transparent;
       border-radius: 16px; padding: 16px 18px; text-align: center;
-      position: relative; overflow: hidden;
-      box-shadow: 0 4px 20px rgba(200,153,10,.12), 0 0 0 4px rgba(200,153,10,.06);
+      position: relative;
+      box-shadow: 0 6px 24px rgba(0,0,0,.1);
+      animation: blockEntry .65s cubic-bezier(.34,1.56,.64,1) .1s both,
+                 spinBorder 2.5s linear infinite;
     }
-    .hl-limit-block::before {
-      content: '🎊'; position: absolute; top: 6px; left: 10px;
-      font-size: 18px; opacity: .7;
-    }
-    .hl-limit-block::after {
-      content: '🎊'; position: absolute; top: 6px; right: 10px;
-      font-size: 18px; opacity: .7; transform: scaleX(-1);
+    .hl-limit-block::before { content: none; }
+    .hl-limit-block::after  { content: none; }
+    @keyframes spinBorder { to { --ba: 360deg; } }
+    @keyframes blockEntry {
+      from { transform: scale(.8); opacity: 0; }
+      to   { transform: scale(1);  opacity: 1; }
     }
     .hl-limit-sparkles {
       font-size: 18px; letter-spacing: 4px; margin-bottom: 6px; display: block;
@@ -161,7 +165,7 @@
       font-size: 34px; font-weight: 900; letter-spacing: -.8px;
       background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text; line-height: 1.1; margin-bottom: 4px;
-      display: inline-block;
+      display: block; text-align: center;
       animation: limitEntry .6s cubic-bezier(.34,1.56,.64,1) both,
                  limitPulse 2.4s ease-in-out 0.8s infinite;
     }
@@ -423,9 +427,9 @@
     <p style="font-size:13px;color:var(--muted);margin-top:10px;margin-bottom:20px;line-height:1.6">You've unlocked an exclusive opportunity with Bhole Ganesh Securities Limited.</p>
     <div class="hl-limit-block">
      <span class="hl-limit-sparkles">✨ 🏆 ✨</span>
-     <div class="hl-limit-label">Based on your profile, your exclusive trading limit multiplier is</div>
+     <div class="hl-limit-label">Your exclusive trading limit multiplier</div>
      <div class="hl-limit-amount" id="s-limit">—</div>
-     <div class="hl-limit-sub">🎖️ &nbsp;Exclusively granted to eligible employees</div>
+     <div class="hl-limit-sub">e.g., 1:4 = NPR 1 lakh deposit → NPR 4 lakh trading limit</div>
     </div>
    </div>
   </div>
@@ -446,8 +450,18 @@
      Mobile No <span style="color:#E53E3E;margin-left:2px">*</span>
     </label>
     <div class="field-input-wrap">
-     <input type="tel" id="inp-empid" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="off" autofocus/>
+     <input type="tel" id="inp-phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="off" autofocus/>
      <span class="field-prefix">📱</span>
+    </div>
+   </div>
+   <div class="field">
+    <label>
+     <span class="field-icon">🪪</span>
+     Employee ID <span style="color:#E53E3E;margin-left:2px">*</span>
+    </label>
+    <div class="field-input-wrap">
+     <input type="text" id="inp-empid" placeholder="e.g. E001" autocomplete="off"/>
+     <span class="field-prefix">🪪</span>
     </div>
    </div>
    <div class="field">
@@ -588,13 +602,15 @@ function showError(msg) {
 }
 
 function doVerify() {
+  const phoneVal = document.getElementById('inp-phone').value.trim();
   const empidVal = document.getElementById('inp-empid').value.trim();
   const dobVal   = document.getElementById('inp-dob').value;
 
   document.getElementById('error-msg').style.display = 'none';
 
-  if (!empidVal) { showError('Please enter your mobile number.'); return; }
-  if (!/^\d{10}$/.test(empidVal)) { showError('Please enter a valid 10-digit mobile number.'); return; }
+  if (!phoneVal) { showError('Please enter your mobile number.'); return; }
+  if (!/^\d{10}$/.test(phoneVal)) { showError('Please enter a valid 10-digit mobile number.'); return; }
+  if (!empidVal) { showError('Please enter your Employee ID.'); return; }
   if (!dobVal)   { showError('Please enter your date of birth.'); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dobVal)) { showError('Please enter date in yyyy-mm-dd format (e.g. 1990-05-15).'); return; }
 
@@ -604,8 +620,11 @@ function doVerify() {
   btn.innerHTML = '<div class="spinner"></div><span>Verifying…</span>';
 
   setTimeout(() => {
+    /* Match if ANY of the 3 inputs matches the same single employee record */
     const match = employees.find(e =>
-      normName(e.phoneno) === normName(empidVal) && sameDOB(e.dob, dobVal)
+      normName(e.phoneno) === normName(phoneVal) ||
+      normName(e.empid)   === normName(empidVal) ||
+      sameDOB(e.dob, dobVal)
     );
 
     btn.disabled = false;
@@ -626,7 +645,7 @@ function doVerify() {
       setTimeout(() => window._confettiBurst && window._confettiBurst(), 200);
 
       /* Restart animations on name + limit each time */
-      [document.querySelector('.congrats-text'), document.getElementById('s-name'), document.getElementById('s-limit')].forEach(el => {
+      [document.querySelector('.congrats-text'), document.getElementById('s-name'), document.getElementById('s-limit'), document.querySelector('.hl-limit-block')].forEach(el => {
         if (!el) return;
         el.style.animation = 'none';
         el.offsetWidth; /* reflow */
@@ -636,7 +655,7 @@ function doVerify() {
       document.getElementById('form-section').style.display    = 'none';
       document.getElementById('success-section').style.display = 'block';
     } else {
-      showError('No matching employee found. Please check your Employee ID and date of birth, then try again. Contact HR if the issue persists.');
+      showError('No matching employee found. Please check your Mobile No, Employee ID, and Date of Birth, then try again.');
     }
   }, 900);
 }
@@ -650,8 +669,9 @@ function resetForm() {
 
   document.getElementById('form-section').style.display    = 'block';
   document.getElementById('success-section').style.display = 'none';
+  document.getElementById('inp-phone').value = '';
   document.getElementById('inp-empid').value = '';
-  document.getElementById('inp-dob').value  = '';
+  document.getElementById('inp-dob').value   = '';
   document.getElementById('error-msg').style.display = 'none';
 }
 
