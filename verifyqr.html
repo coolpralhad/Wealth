@@ -675,6 +675,11 @@ function resetForm() {
   document.getElementById('error-msg').style.display = 'none';
 }
 
+/* Allow digits only in Mobile No field */
+document.getElementById('inp-phone').addEventListener('input', function(e) {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+});
+
 /* Auto-insert dashes in DOB field as user types: 19900515 → 1990-05-15 */
 document.getElementById('inp-dob').addEventListener('input', function(e) {
   let v = e.target.value.replace(/\D/g, '');
